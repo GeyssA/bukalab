@@ -53,21 +53,22 @@
       <div class="wrap hero">
         <div class="hx">
           <div class="hx-copy">
-            <p class="hx-kicker hx-in" style="--d:0"><span class="hx-pulse" aria-hidden="true"></span><span data-i18n="home.kicker">Laboratoire indépendant · données environnementales</span></p>
+            <!-- Pour qui fouille : il y a un carnet, quelque part. Les courbes savent où. (/carnet/) -->
+            <p class="hx-kicker hx-in" style="--d:0"><span class="hx-pulse" aria-hidden="true"></span><span data-i18n="home.kicker">Laboratoire personnel · données, cartes, idées</span></p>
             <h1 class="hx-title">
-              <span class="hx-line hx-in" style="--d:1" data-i18n="home.title">Ici, on expérimente.</span>
-              <span class="hx-line hx-accent hx-in" style="--d:2" data-i18n="home.domains">Et on publie nos travaux.</span>
+              <span class="hx-line hx-in" style="--d:1" data-i18n="home.title">Ici, j’expérimente.</span>
+              <span class="hx-line hx-accent hx-in" style="--d:2" data-i18n="home.domains">Quelques réalisations sont publiées.</span>
             </h1>
-            <p class="hx-lead hx-in" style="--d:3" data-i18n="home.lead">Cartes, applications, outils web, vidéos, cours… BukaLab rassemble des projets en écologie, climat et territoire, construits à partir de données réelles, avec la rigueur d’une démarche scientifique.</p>
+            <p class="hx-lead hx-in" style="--d:3" data-i18n="home.lead">Des cartes, des vidéos, des outils web, des cours… et le processus créatif qui va avec. Un travail fait avec l’IA, mais profondément humain : des données réelles, de la rigueur scientifique et beaucoup de curiosité.</p>
             <div class="hx-actions hx-in" style="--d:4">
               <button type="button" class="btn-primary" data-goto="cartographie" data-i18n="home.cta">Voir les cartes</button>
-              <button type="button" class="hx-ghost" data-goto="apropos" data-i18n="home.cta2">Qui est derrière ?</button>
+              <button type="button" class="hx-ghost" data-goto="apropos" data-i18n="home.cta2">Qui suis-je ?</button>
             </div>
           </div>
-          <figure class="hx-visual hx-in" style="--d:2" aria-hidden="true">
+          <figure class="hx-visual hx-in" style="--d:2">
             <canvas id="hx-canvas"></canvas>
             <span class="hx-coord hx-coord-tl">42.15°N · 9.10°E</span>
-            <span class="hx-coord hx-coord-br" id="hx-readout">z = 0.000</span>
+            <a class="hx-coord hx-coord-br" id="hx-readout" href="carnet/" tabindex="-1" aria-hidden="true">z = 0.000</a>
             <span class="hx-scan"></span>
           </figure>
         </div>

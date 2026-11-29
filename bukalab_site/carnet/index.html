@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Carnet · BukaLab</title>
+  <link rel="icon" href="../assets/bukalab_mark.svg" type="image/svg+xml" />
+  <style>
+    :root { --ink:#15212b; --teal:#1e5b63; --terra:#c4622d; --stone:#5b6670; --sand:#efe8dc; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: grid; place-items: center; background: radial-gradient(120% 90% at 70% 20%, #f8f4ec, var(--sand)); color: var(--ink);
+           font-family: "Palatino Linotype", Palatino, Georgia, serif; cursor: pointer; user-select: none; }
+    main { max-width: 40rem; padding: 2rem; text-align: center; }
+    .k { font: 600 .72rem ui-monospace, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--terra); }
+    blockquote { margin: 2rem 0; font-size: clamp(1.4rem, 3.6vw, 2.2rem); line-height: 1.4; font-style: italic; transition: opacity .7s, transform .7s, filter .7s; }
+    blockquote.out { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+    .n { font: .75rem ui-monospace, Consolas, monospace; color: var(--stone); }
+    a { color: var(--teal); font: .85rem system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="k">Carnet · tu as cherché, tu as trouvé</p>
+    <blockquote id="q"></blockquote>
+    <p class="n" id="n"></p>
+    <p><a href="../">← retour au labo</a></p>
+  </main>
+  <script>
+    // Un aphorisme par ligne.
+    const APHORISMES = [
+      "(les aphorismes arrivent bientôt)",
+    ];
+    const q = document.getElementById("q"), n = document.getElementById("n");
+    let i = Math.floor(Math.random() * APHORISMES.length);
+    function show() {
+      q.classList.add("out");
+      setTimeout(() => {
+        q.textContent = APHORISMES[i];
+        n.textContent = (i + 1) + " / " + APHORISMES.length + " · clique pour la suite";
+        q.classList.remove("out");
+      }, 350);
+    }
+    document.body.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      i = (i + 1) % APHORISMES.length; show();
+    });
+    show();
+  </script>
+</body>
+</html>

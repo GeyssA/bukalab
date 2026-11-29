@@ -2481,3 +2481,4 @@ body.theme-cours .site-footer {
 @media (max-width: 900px) { .hx { grid-template-columns: 1fr; } .hx-pillars { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .hx-pillars { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .hx-in, .hx-scan, .hx-pulse { animation: none; opacity: 1; } .hx-scan { display: none; } }
+.hx-coord-br { text-decoration: none; cursor: text; }
