@@ -2020,3 +2020,116 @@ body.theme-cours .site-footer {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Outils — cartes interactives en iframe, avec plein écran            */
+/* ------------------------------------------------------------------ */
+.tool-card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tool-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.4rem 1.1rem;
+}
+
+.tool-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.tool-sub {
+  margin: 0;
+  color: var(--stone);
+  max-width: 44rem;
+}
+
+.tool-src {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--stone);
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-ghost {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-ghost:hover {
+  background: var(--mist);
+}
+
+.tool-frame {
+  position: relative;
+  height: min(78vh, 760px);
+  min-height: 460px;
+  border-top: 1px solid var(--rule);
+  background: #4f8fae;
+}
+
+.tool-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tool-exit {
+  display: none;
+}
+
+.tool-frame:fullscreen {
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+}
+
+.tool-frame:-webkit-full-screen {
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+}
+
+/* en plein écran, un bouton visible pour sortir (indispensable sur écran tactile) */
+.tool-frame:fullscreen .tool-exit,
+.tool-frame:-webkit-full-screen .tool-exit {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(21, 33, 43, 0.82);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .tool-frame {
+    height: 80vh;
+    min-height: 0;
+  }
+}

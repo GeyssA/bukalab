@@ -18,6 +18,7 @@
         <button type="button" class="nav-btn is-active" data-nav="accueil" data-i18n="nav.home">Accueil</button>
         <button type="button" class="nav-btn" data-nav="cartographie" data-i18n="nav.maps">Cartographie</button>
         <button type="button" class="nav-btn" data-nav="videos" data-i18n="nav.videos">Vidéos</button>
+        <button type="button" class="nav-btn" data-nav="outils" data-i18n="nav.tools">Outils</button>
         <button type="button" class="nav-btn" data-nav="cours" data-i18n="nav.courses">Cours</button>
         <button type="button" class="nav-btn" data-nav="apropos" data-i18n="nav.about">À propos</button>
       </nav>
@@ -129,6 +130,37 @@
           </p>
         </header>
         <div class="film-list" id="film-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="outils" id="outils">
+      <div class="wrap">
+        <header class="carto-intro">
+          <p class="carto-eyebrow" data-i18n="tools.kicker">Outils</p>
+          <h1 data-i18n="tools.title">Outils interactifs</h1>
+          <p class="carto-lead" data-i18n="tools.lead">
+            Des cartes à explorer soi-même. Elles se manipulent dans la page,
+            ou en plein écran pour travailler plus confortablement.
+          </p>
+        </header>
+
+        <article class="tool-card" id="tool-erosion">
+          <div class="tool-head">
+            <div>
+              <h2 data-i18n="tools.erosion.title">Le recul du littoral corse</h2>
+              <p class="tool-sub" data-i18n="tools.erosion.sub">863 km de côte, un profil tous les 50 m, de 1950 à 2020. Promenez la loupe sur la côte, cliquez une zone pour zoomer.</p>
+              <p class="tool-src" data-i18n="tools.erosion.src">Données : Indicateur national de l’érosion côtière 2026, Cerema.</p>
+            </div>
+            <div class="tool-actions">
+              <button type="button" class="btn-primary" data-tool-fullscreen data-i18n="tools.fullscreen">Plein écran</button>
+              <a class="btn-ghost" href="outils/erosion-corse/" target="_blank" rel="noopener" data-i18n="tools.newtab">Ouvrir dans un onglet</a>
+            </div>
+          </div>
+          <div class="tool-frame">
+            <iframe src="outils/erosion-corse/" title="Le recul du littoral corse, carte interactive" loading="lazy" allow="fullscreen"></iframe>
+            <button type="button" class="tool-exit" data-tool-exit data-i18n="tools.exit">Quitter le plein écran</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -400,6 +432,7 @@
   <script src="js/main.js"></script>
   <script src="js/carto.js"></script>
   <script src="js/videos.js"></script>
+  <script src="js/tools.js"></script>
   <script src="js/cours.js"></script>
   <script src="js/about.js"></script>
 </body>

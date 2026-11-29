@@ -19,6 +19,19 @@ py bukalab_site/build_site.py
 Note : `py -m http.server` ne gère pas les requêtes partielles, donc on ne peut pas
 naviguer dans la vidéo en local avec ce serveur (tout hébergeur classique le gère).
 
+## Outils interactifs
+
+L'onglet **Outils** affiche chaque outil dans un iframe, avec un bouton plein écran
+(`js/tools.js`). Chaque outil vit dans son propre dossier sous `outils/` et a sa propre
+adresse, par exemple `https://geyssa.github.io/bukalab/outils/erosion-corse/`.
+
+L'érosion du littoral corse se développe dans le repo `erosion-corse`. Pour mettre le site à jour :
+
+```text
+copy "..\..\..\CARTOGRAPHIES & ANALYSES\erosion-corse\index.html" outils\erosion-corse\
+copy "..\..\..\CARTOGRAPHIES & ANALYSES\erosion-corse\data.json" outils\erosion-corse\
+```
+
 ## Prévisualisation locale
 
 Les images sont dans `assets/cartes/` après le build. Prévisualisation (recommandé) :
