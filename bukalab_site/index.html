@@ -51,19 +51,33 @@
   <main>
     <section class="panel is-active" data-panel="accueil">
       <div class="wrap hero">
-        <h1 class="hero-title">
-          <span class="hero-main" data-i18n="home.title">Pour l’instant quelques cartographies</span>
-          <span class="hero-domains" data-i18n="home.domains">de faune, de climat, de territoire.</span>
-        </h1>
-        <div class="hero-next">
-          <p data-i18n="home.soon">Bientôt, peut-être</p>
-          <ul>
-            <li data-i18n="home.soon1">des articles scientifiques, quelques applis ou outils web</li>
-            <li data-i18n="home.soon2">de la photographie, et pourquoi un peu de musique ?</li>
-          </ul>
+        <div class="hx">
+          <div class="hx-copy">
+            <p class="hx-kicker hx-in" style="--d:0"><span class="hx-pulse" aria-hidden="true"></span><span data-i18n="home.kicker">Laboratoire indépendant · données environnementales</span></p>
+            <h1 class="hx-title">
+              <span class="hx-line hx-in" style="--d:1" data-i18n="home.title">Ici, on expérimente.</span>
+              <span class="hx-line hx-accent hx-in" style="--d:2" data-i18n="home.domains">Et on publie nos travaux.</span>
+            </h1>
+            <p class="hx-lead hx-in" style="--d:3" data-i18n="home.lead">Cartes, applications, outils web, vidéos, cours… BukaLab rassemble des projets en écologie, climat et territoire, construits à partir de données réelles, avec la rigueur d’une démarche scientifique.</p>
+            <div class="hx-actions hx-in" style="--d:4">
+              <button type="button" class="btn-primary" data-goto="cartographie" data-i18n="home.cta">Voir les cartes</button>
+              <button type="button" class="hx-ghost" data-goto="apropos" data-i18n="home.cta2">Qui est derrière ?</button>
+            </div>
+          </div>
+          <figure class="hx-visual hx-in" style="--d:2" aria-hidden="true">
+            <canvas id="hx-canvas"></canvas>
+            <span class="hx-coord hx-coord-tl">42.15°N · 9.10°E</span>
+            <span class="hx-coord hx-coord-br" id="hx-readout">z = 0.000</span>
+            <span class="hx-scan"></span>
+          </figure>
         </div>
-        <button type="button" class="btn-primary" data-goto="cartographie" data-i18n="home.cta">Voir la cartographie</button>
-        <p class="hero-aside"><span data-i18n="home.aside.before">Je donne aussi</span> <button type="button" data-goto="cours" data-i18n="home.aside.link">des cours de biostatistique</button> <span data-i18n="home.aside.after">pour des étudiants à l’université.</span></p>
+
+        <ol class="hx-pillars">
+          <li class="hx-in" style="--d:5"><button type="button" data-goto="cartographie"><span class="hx-num">01</span><strong data-i18n="home.p1.t">Cartographie</strong><span data-i18n="home.p1.d">Faune, climat, territoire : des cartes en pleine résolution.</span></button></li>
+          <li class="hx-in" style="--d:6"><button type="button" data-goto="outils"><span class="hx-num">02</span><strong data-i18n="home.p2.t">Applis &amp; outils</strong><span data-i18n="home.p2.d">Des outils web interactifs pour explorer les données.</span></button></li>
+          <li class="hx-in" style="--d:7"><button type="button" data-goto="videos"><span class="hx-num">03</span><strong data-i18n="home.p3.t">Vidéos</strong><span data-i18n="home.p3.d">Des cartographies animées pour raconter l’évolution d’un territoire.</span></button></li>
+          <li class="hx-in" style="--d:8"><button type="button" data-goto="cours"><span class="hx-num">04</span><strong data-i18n="home.p4.t">Cours</strong><span data-i18n="home.p4.d">De la biostatistique enseignée à l’université, avec des labos interactifs.</span></button></li>
+        </ol>
 
         <button type="button" class="hero-map-teaser" data-open-first="image">
           <span class="hero-map-frame">
@@ -414,5 +428,6 @@
   <script src="js/tools.js"></script>
   <script src="js/cours.js"></script>
   <script src="js/about.js"></script>
+  <script src="js/hero.js"></script>
 </body>
 </html>
