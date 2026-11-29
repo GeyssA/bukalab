@@ -177,7 +177,7 @@
               </p>
 
               <ol class="cours-board">
-                <li>
+                <li data-lab="describe">
                   <span class="cours-fig" aria-hidden="true">
                     <svg viewBox="0 0 64 40"><rect x="6" y="22" width="8" height="12"/><rect x="20" y="12" width="8" height="22"/><rect x="34" y="17" width="8" height="17"/><rect x="48" y="6" width="8" height="28"/></svg>
                   </span>
@@ -192,7 +192,7 @@
                     </ul>
                   </div>
                 </li>
-                <li>
+                <li data-lab="chance">
                   <span class="cours-fig" aria-hidden="true">
                     <svg viewBox="0 0 64 40"><circle cx="24" cy="20" r="12"/><circle cx="40" cy="20" r="12"/></svg>
                   </span>
@@ -206,7 +206,7 @@
                     </ul>
                   </div>
                 </li>
-                <li>
+                <li data-lab="laws">
                   <span class="cours-fig" aria-hidden="true">
                     <svg viewBox="0 0 64 40"><path d="M6 32 C 18 32, 22 8, 32 8 C 42 8, 46 32, 58 32"/></svg>
                   </span>
@@ -221,7 +221,7 @@
                     </ul>
                   </div>
                 </li>
-                <li>
+                <li data-lab="infer">
                   <span class="cours-fig" aria-hidden="true">
                     <svg viewBox="0 0 64 40"><path d="M10 20 H54"/><path d="M10 14 V26"/><path d="M54 14 V26"/><circle cx="32" cy="20" r="3"/></svg>
                   </span>
@@ -245,28 +245,7 @@
               </p>
             </div>
 
-            <figure class="cours-lab">
-              <figcaption data-i18n="cours.lab">Loi normale — faites bouger la moyenne et l’écart-type</figcaption>
-              <svg id="gauss-plot" viewBox="0 0 360 200" role="img" aria-labelledby="gauss-caption">
-                <title id="gauss-caption">Courbe de la loi normale</title>
-                <line class="gauss-axis" x1="28" y1="168" x2="340" y2="168" />
-                <line class="gauss-axis" x1="184" y1="168" x2="184" y2="18" />
-                <path id="gauss-ghost" />
-                <path id="gauss-curve" />
-                <line id="gauss-mean" />
-              </svg>
-              <div class="cours-sliders">
-                <label>
-                  <span><span data-i18n="cours.mu">Moyenne μ</span> <strong id="mu-val">0</strong></span>
-                  <input id="mu" type="range" min="-2" max="2" step="0.1" value="0" />
-                </label>
-                <label>
-                  <span><span data-i18n="cours.sigma">Écart-type σ</span> <strong id="sigma-val">1</strong></span>
-                  <input id="sigma" type="range" min="0.45" max="1.8" step="0.05" value="1" />
-                </label>
-              </div>
-              <p class="cours-readout" id="gauss-readout">N(0, 1)</p>
-            </figure>
+            <figure class="cours-lab" id="lab" aria-label="Labo de statistique interactif"></figure>
           </div>
         </div>
       </div>
