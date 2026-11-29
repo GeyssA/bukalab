@@ -95,4 +95,4 @@
   window.addEventListener("resize", () => { resize(); draw(); });
   if (reduce) { t = 2; draw(); } else requestAnimationFrame(loop);
 })();
-console.log("%c· BukaLab ·%c\nTu lis le code ? Alors tu es du genre à fouiller.\nIl y a un carnet. Les courbes de niveau savent où.", "color:#c4622d;font-weight:bold", "color:#5b6670");
+console.log("%c· BukaLab ·%c\nLire le code source : signe de curiosité.\nIl existe un carnet. Les courbes de niveau savent où.", "color:#c4622d;font-weight:bold", "color:#5b6670");
