@@ -763,3 +763,17 @@ fetch('data.json').then(r => r.json()).then(d => {
 }).catch(() => { document.getElementById('loading').textContent = 'Les données n’ont pas pu être chargées. Rechargez la page.'; });
 })();
 </script>
+
+<!-- Compteur de visites (compteurdevisite.com) : seulement si la page est ouverte seule, pas dans le site -->
+<script>
+if (window.top === window.self) {
+  const d = document.createElement("div");
+  d.id = "sfcsj42l96r3besh243rqfcdl6w4nruz1la";
+  d.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";
+  document.body.appendChild(d);
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://counter6.optistats.ovh/private/counter.js?c=sj42l96r3besh243rqfcdl6w4nruz1la&down=async";
+  document.body.appendChild(s);
+}
+</script>
