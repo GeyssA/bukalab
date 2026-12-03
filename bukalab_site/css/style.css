@@ -2561,3 +2561,7 @@ body.theme-cours .site-footer {
 body.intro-on { overflow: hidden; }
 body.intro-on .hx-in { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .li-lane { opacity: 1; transform: none; transition: none; } .lab-index::before, .lab-index::after, .li-blink, .li-bell-tail { animation: none; } .li-card { transform: none; } }
+
+/* Compteur de visites (compteurdevisite.com), discret en pied de page */
+.visit-counter { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; margin-top: 0.6rem; opacity: 0.75; }
+.visit-counter > a { font-size: 0.65rem; color: var(--stone); text-decoration: none; }
