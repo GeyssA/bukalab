@@ -454,3 +454,5 @@ if (deepLink && CATALOG.some((c) => c.id === deepLink)) {
   history.replaceState(null, "", `${location.pathname}#cartographie`);
   openViewer(deepLink, params.get("vue"));
 }
+
+window.BukaLabCarto = { open: openViewer };

@@ -1,6 +1,8 @@
 window.BUKALAB_CARTO = [
   {
     "id": "france-climat-2025",
+    "domain": "climat",
+    "coord": "46.60°N · 2.40°E",
     "title": "Température et précipitations annuelles — France, 2025",
     "titleEn": "Annual temperature and precipitation — France, 2025",
     "subtitle": "Synthèse bivariée ERA5-Land · seuils fixes (quartiles 2025)",
@@ -22,6 +24,8 @@ window.BUKALAB_CARTO = [
   },
   {
     "id": "corse-herpeto-2025",
+    "domain": "bio",
+    "coord": "42.15°N · 9.10°E",
     "title": "Amphibiens et reptiles de Corse",
     "titleEn": "Amphibians and reptiles of Corsica",
     "subtitle": "État des connaissances 2000-2025 · richesse spécifique, statuts et phénologie des 18 espèces",
@@ -40,5 +44,31 @@ window.BUKALAB_CARTO = [
       "wildlife",
       "Corsica"
     ]
+  }
+];
+
+/* Outils interactifs : titres et sous-titres dans js/i18n.js (clé + .title / .sub / .src). */
+window.BUKALAB_TOOLS = [
+  {
+    id: "soleil-bonheur",
+    key: "tools.sun",
+    url: "outils/soleil-bonheur/",
+    thumb: "assets/outils/soleil-bonheur_thumb.jpg",
+
+    domain: "societe",
+    coord: "52.00°N · 10.00°E",
+    tags: ["société", "climat", "Europe"],
+    tagsEn: ["society", "climate", "Europe"]
+  },
+  {
+    id: "erosion-corse",
+    key: "tools.erosion",
+    url: "outils/erosion-corse/",
+    thumb: "assets/outils/erosion-corse_thumb.jpg",
+
+    domain: "risques",
+    coord: "42.15°N · 9.10°E",
+    tags: ["littoral", "Corse"],
+    tagsEn: ["coast", "Corsica"]
   }
 ];

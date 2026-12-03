@@ -6,6 +6,8 @@
 window.BUKALAB_VIDEOS = [
   {
     id: "memoire-du-feu-corse",
+    domain: "risques",
+    coord: "42.15°N · 9.10°E",
     src: "assets/video/memoire_du_feu_corse.mp4",
     poster: "assets/video/memoire_du_feu_corse_poster.jpg",
     duration: 161,
@@ -389,10 +391,44 @@ window.BUKALAB_VIDEOS = [
   });
 
   const list = document.getElementById("film-list");
-  if (list) FILMS.forEach((item) => list.appendChild(buildFilm(item, { feature: true })));
+  /* Vignette de la grille : aperçu muet au survol, clic = visionneuse grand format */
+  function buildTile(item) {
+    const card = document.createElement("article");
+    card.className = "carto-card film-tile";
+    card.innerHTML = `
+      <div class="carto-card-figure">
+        <img src="${item.poster || ""}" alt="" loading="lazy" decoding="async" />
+        <video muted loop playsinline preload="none"></video>
+        <span class="tile-type" data-k="type.film"></span><span class="tile-dur">${fmt(item.duration)}</span>
+        <div class="carto-card-overlay"><span data-k="carto.open"></span></div>
+      </div>
+      <div class="carto-card-body">
+        <h2><button type="button" class="carto-card-link" data-f="title"></button></h2>
+        <p data-f="subtitle"></p>
+        <div class="carto-card-tags"><span data-k="films.tile.chapters"></span></div>
+      </div>`;
+    const v = card.querySelector("video");
+    card.addEventListener("pointerenter", () => {
+      if (reduceMotion.matches) return;
+      if (!v.src) { v.src = item.src; v.currentTime = item.preview || 12; }
+      safePlay(v);
+      card.classList.add("is-playing");
+    });
+    card.addEventListener("pointerleave", () => { v.pause(); card.classList.remove("is-playing"); });
+    card.querySelector(".carto-card-link").addEventListener("click", () => openViewer(item.id, 0));
+    tileTexts(card, item);
+    return card;
+  }
+  function tileTexts(card, item) {
+    card.querySelectorAll("[data-k]").forEach((el) => (el.textContent = tr(el.dataset.k, { n: (item.chapters || []).length })));
+    card.querySelectorAll("[data-f]").forEach((el) => (el.textContent = field(item, el.dataset.f)));
+  }
+  const tiles = [];
+  if (list) FILMS.forEach((item) => { const c = buildTile(item); tiles.push([c, item]); list.appendChild(c); });
 
   window.addEventListener("bukalab-lang", () => {
     inlinePlayers.forEach(applyFilmTexts);
+    tiles.forEach(([c, item]) => tileTexts(c, item));
     fillViewerTexts();
   });
 
