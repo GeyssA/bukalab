@@ -407,6 +407,11 @@ catch(e){$('#load').textContent=T('loadErr')+' ('+e.message+')'}
 <!-- Compteur de visites (compteurdevisite.com) : seulement si la page est ouverte seule, pas dans le site -->
 <script>
 if (window.top === window.self) {
+  // intro animée BukaLab (une fois par session), comme sur l’accueil
+  window.BKL_INTRO_ANYWHERE = true;
+  const it = document.createElement("script");
+  it.src = "../../js/intro.js";
+  document.body.appendChild(it);
   const d = document.createElement("div");
   d.id = "sfcsj42l96r3besh243rqfcdl6w4nruz1la";
   d.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";

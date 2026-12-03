@@ -1,12 +1,24 @@
 /* Intro (une fois par session, sur l'accueil) : un nuage de points dérive dans un champ de vent,
-   se range en marque BukaLab, puis la caméra plonge dans le point terracotta. Clic ou touche = passer. */
+   se range en marque BukaLab, puis la caméra plonge dans le point terracotta. Clic ou touche = passer.
+   Les outils ouverts seuls (outils/…/) la chargent aussi : window.BKL_INTRO_ANYWHERE = true, et le
+   calque est alors créé ici, avec son propre style. */
 (() => {
-  const el = document.getElementById("intro");
-  if (!el) return;
+  const anywhere = window.BKL_INTRO_ANYWHERE === true;
   let seen = null;
   try { seen = sessionStorage.getItem("bkl-intro"); } catch (_) {}
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || seen || location.hash || location.search) return;
+  if (reduce || seen || (!anywhere && (location.hash || location.search))) return;
+  let el = document.getElementById("intro");
+  if (!el && anywhere) {
+    const st = document.createElement("style");
+    st.textContent = `.intro{position:fixed;inset:0;z-index:2147483000;background:#0f1b24;cursor:pointer;transition:opacity .45s ease}.intro[hidden]{display:none}.intro.is-out{opacity:0;pointer-events:none}.intro canvas{position:absolute;inset:0;width:100%;height:100%}.intro-hud{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,28px);display:grid;gap:.3rem;font:12.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#3a8fa0}.intro-skip{position:absolute;right:clamp(16px,3vw,32px);bottom:clamp(14px,3vw,26px);border:1px solid rgba(58,143,160,.5);border-radius:999px;background:none;color:#8fa3ad;font:12.5px ui-monospace,Consolas,monospace;padding:6px 13px;cursor:pointer}body.intro-on{overflow:hidden}`;
+    document.head.appendChild(st);
+    el = document.createElement("div");
+    el.className = "intro"; el.id = "intro"; el.hidden = true; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<canvas></canvas><div class="intro-hud"><span id="intro-n">n = 0</span><span id="intro-xy">00.00°N · 00.00°E</span></div><button type="button" class="intro-skip" tabindex="-1">skip ›</button>';
+    document.body.appendChild(el);
+  }
+  if (!el) return;
   try { sessionStorage.setItem("bkl-intro", "1"); } catch (_) {}
 
   el.hidden = false;
