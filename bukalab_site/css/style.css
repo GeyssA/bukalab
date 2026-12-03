@@ -2399,6 +2399,15 @@ body.theme-cours .site-footer {
   background: #4f8fae;
 }
 
+.tool-card + .tool-card {
+  margin-top: 1.75rem;
+}
+
+/* outil en forme de page (défilement dans le cadre) : fond blanc pendant le chargement */
+.tool-frame--page {
+  background: var(--white);
+}
+
 .tool-frame iframe {
   display: block;
   width: 100%;

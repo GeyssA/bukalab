@@ -32,6 +32,14 @@ copy "..\..\..\CARTOGRAPHIES & ANALYSES\erosion-corse\index.html" outils\erosion
 copy "..\..\..\CARTOGRAPHIES & ANALYSES\erosion-corse\data.json" outils\erosion-corse\
 ```
 
+Soleil et bonheur en Europe se développe dans `europe_soleil_bonheur` (page autonome,
+données incluses dans le HTML, FR/EN qui suit la langue du site). Après
+`node scripts\build_page.js` dans ce dossier :
+
+```text
+copy "..\..\..\CARTOGRAPHIES & ANALYSES\europe_soleil_bonheur\index.html" outils\soleil-bonheur\
+```
+
 ## Prévisualisation locale
 
 Les images sont dans `assets/cartes/` après le build. Prévisualisation (recommandé) :
