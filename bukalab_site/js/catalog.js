@@ -50,6 +50,17 @@ window.BUKALAB_CARTO = [
 /* Outils interactifs : titres et sous-titres dans js/i18n.js (clé + .title / .sub / .src). */
 window.BUKALAB_TOOLS = [
   {
+    id: "voie-lactee",
+    key: "tools.sky",
+    url: "outils/voie-lactee/",
+    thumb: "assets/outils/voie-lactee_thumb.jpg",
+
+    domain: "societe",
+    coord: "50.50°N · 4.47°E",
+    tags: ["ciel nocturne", "Belgique"],
+    tagsEn: ["night sky", "Belgium"]
+  },
+  {
     id: "soleil-bonheur",
     key: "tools.sun",
     url: "outils/soleil-bonheur/",

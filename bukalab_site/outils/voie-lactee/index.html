@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où voit-on encore la Voie lactée ?</title>
+<meta name="claude:search" content="Outil cartographique interactif sur la pollution lumineuse en Belgique : carte du ciel nocturne (atlas 2025), temps de route vers le ciel le plus proche où la Voie lactée est visible, lumière émise vue par satellite en 2024 et son évolution depuis 2013. On cherche son village ou on clique sur la carte et on règle l'opacité de la couche pour retrouver le fond de carte. Planche scientifique sobre, rampes bleu et terracotta, courbes régionales.">
+<style>
+/* VOICE  : planche scientifique BukaLab, calme et précise, la réponse d'abord.
+   IDEA   : un outil personnel (« depuis chez moi ») posé sur un atlas de la nuit belge, en quatre lectures.
+   PICTURE: la carte, grande, qui bascule entre ciel, trajet, lumière émise et évolution ; zoom jusqu'à 300 m.
+   COLOUR+TYPE: blanc, Encre, filets Buka Teal ; bleu = nuit noire, terracotta = lumière ; Segoe UI.
+   LAYOUT : en-tête + logo, chiffres clés, carte + panneau « chez toi », villes, régions, dix ans de nuits, méthode. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15212b);--ink:light-dark(#15212b,#efe8dc);--stone:light-dark(#5b6670,#a9b4bb);
+--teal:light-dark(#1e5b63,#9fd0d8);--rule:light-dark(#d5dade,#2f3f4b);--frame:light-dark(#fff,#1a2833);
+--sea:light-dark(#e6ecee,#1f2f3a);--soft:light-dark(#f4f6f7,#1d2c37);
+--logo-buka:light-dark(#15212b,#efe8dc);--logo-lab:light-dark(#1e5b63,#9fd0d8);--logo-on:light-dark(#1e5b63,#efe8dc);--logo-off:light-dark(#e6ecee,#3b6d73);
+--sun:light-dark(#c4622d,#e0875a);--blue:light-dark(#3a7d9c,#6fb0cf);--night:light-dark(#1e4d68,#a9cfe0);--font:"Segoe UI","Selawik","Segoe UI Variable",system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px);max-width:1440px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(21px,2.3vw,27px);line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}.muted{color:var(--stone)}
+a{color:var(--teal)}
+header.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding-bottom:18px;border-bottom:2px solid var(--teal)}
+.brandbox{flex:none;display:grid;justify-items:end;gap:12px}
+.logo{width:clamp(150px,18vw,230px);line-height:0}.logo svg{width:100%;height:auto}
+.home{display:inline-block;font-size:14px;font-weight:600;color:var(--teal);text-decoration:none;margin-bottom:10px}.home[hidden]{display:none}
+.lead{font-size:clamp(17px,1.7vw,20px);font-weight:300;color:var(--stone);margin-top:12px;max-width:66ch}
+.lead b{font-weight:600;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;border-top:1px solid var(--rule)}
+.kpi{padding:14px 18px 4px 0}.kpi+.kpi{padding-left:18px;border-left:1px solid var(--rule)}
+.kpi b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{display:block;font-size:13.5px;color:var(--stone);line-height:1.35;margin-top:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:999px;padding:2px}
+.seg button{appearance:none;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--stone);padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+.seg.modes button{font-size:14px;padding:8px 14px;min-height:40px}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+/* planche principale */
+.plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px;align-items:start}
+.mbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cap{font-size:15px;min-height:24px;margin-bottom:8px}
+.cap .l{font-weight:700;font-size:17px;margin-right:8px}
+.map{position:relative;border:1px solid var(--rule);background:var(--sea);aspect-ratio:1/0.86;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.map.night{background:#0a1218;border-color:#0a1218}
+.stage{position:absolute;inset:0;transform-origin:0 0}
+.stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.opac{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--stone)}
+.opac input{width:150px;height:28px;accent-color:var(--teal);cursor:pointer}
+.opac output{min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.maphint{font-size:12.5px;color:var(--stone);margin:6px 0 0}
+.mleg{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;font-size:12.5px;color:var(--stone);margin-top:10px;min-height:40px}
+.lg-g{display:grid;gap:3px}.lg-g>b{font-size:12px;color:var(--ink);font-weight:600}
+.lg-row{display:flex;gap:2px}.lg-row>span{display:grid;gap:2px;justify-items:center;font-size:11.5px;color:var(--stone)}
+.lg-row i{display:block;width:32px;height:12px;border-radius:2px}
+.lg-bl{position:relative;padding-bottom:16px}.lg-bl .lg-row i{width:36px}
+.lg-tk{position:absolute;bottom:0;font-size:11.5px;transform:translateX(-50%);white-space:nowrap}
+.lg-grad{width:min(100%,380px)}.lg-grad i{display:block;height:12px;border-radius:2px}
+.lg-ticks{position:relative;height:16px;font-size:11.5px}.lg-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.lg-note{flex-basis:100%;font-size:12px;margin:0}
+.panel{display:grid;gap:14px}
+.find{position:relative}
+.find label{display:block;font-size:13px;font-weight:600;color:var(--stone);margin-bottom:6px}
+.find .row{display:flex;gap:8px}
+input[type=search]{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--frame);color:var(--ink);min-height:44px;width:100%}
+.btn{appearance:none;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--teal);color:var(--teal);background:none;border-radius:6px;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none}
+.btn[hidden]{display:none}.btn:hover{background:var(--teal);color:var(--bg)}
+#sugg{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px 0;list-style:none;background:var(--frame);border:1px solid var(--rule);border-radius:6px;box-shadow:0 8px 24px rgba(21,33,43,.14);max-height:280px;overflow:auto}
+#sugg[hidden]{display:none}
+#sugg li{padding:8px 12px;cursor:pointer;font-size:15px}#sugg li span{color:var(--stone);font-size:13px}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--soft)}
+#gmsg{font-size:13px;color:var(--stone);margin:6px 0 0}#gmsg:empty{display:none}
+.card{border:1px solid var(--rule);border-radius:8px;padding:13px 16px;background:var(--frame)}
+.card .k{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--stone);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card .k i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.card .v{font-size:clamp(26px,2.6vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.card .s{font-size:14px;color:var(--stone);margin-top:4px;line-height:1.4}
+.card .s b{color:var(--ink);font-weight:600}
+.here .v{display:flex;align-items:center;gap:10px}
+.locv{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.spark{width:150px;height:40px;flex:none;overflow:visible}
+.tipwa{font-size:13px;line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:6px;background:var(--soft);color:var(--ink)}
+.badge{display:inline-grid;place-items:center;min-width:42px;height:32px;padding:0 8px;border-radius:5px;font-size:15px;font-weight:700}
+.empty{font-size:14px;color:var(--stone)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--frame);color:var(--ink);border:1px solid var(--rule);box-shadow:0 6px 20px rgba(21,33,43,.16);padding:9px 12px;font-size:13.5px;line-height:1.4;border-radius:6px;max-width:300px;opacity:0;transition:opacity .12s}
+#tip b{font-size:14.5px}#tip .r{display:flex;justify-content:space-between;gap:14px}#tip .r span:last-child{font-weight:600;text-align:right}
+.sec{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13.5px;color:var(--stone);margin:8px 0}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.key svg{vertical-align:middle;margin-right:6px}
+.drow{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.drow:hover .nm{color:var(--teal)}
+.drow .nm{font-size:14.5px;font-weight:600}
+.track{position:relative;height:30px}.track .ln{position:absolute;top:14px;height:2px;background:var(--rule)}
+.track .dt{position:absolute;top:9px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%)}
+.track .lb{position:absolute;top:-6px;font-size:11.5px;font-weight:600;transform:translateX(-50%);white-space:nowrap;color:var(--ink)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--stone);margin-left:132px;padding-top:4px}
+.stack{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0}
+.stack .nm{font-size:14.5px;font-weight:600}
+.bar{display:flex;height:26px;border-radius:3px;overflow:hidden;gap:1px}
+.bar i{display:block;height:100%}
+.sbar{display:flex;justify-content:space-between;font-size:12px;color:var(--stone);margin:2px 0 0 132px}
+.fig{position:relative;height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 58px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.hrow:hover .nm{color:var(--teal)}
+.hrow .nm{font-size:14px;font-weight:600;line-height:1.25}
+.hrow .tr{position:relative;height:16px}.hrow .tr::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--stone);opacity:.5}
+.hrow .tr i{position:absolute;top:2px;height:12px;border-radius:2px}
+.hrow .pv{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
+.meth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;padding:0;margin:14px 0 0;list-style:none;counter-reset:m}
+.meth li{counter-increment:m;font-size:14px;color:var(--stone);padding-left:26px;position:relative}
+.meth li::before{content:counter(m) ".";position:absolute;left:0;font-weight:700;color:var(--teal)}
+.meth b{color:var(--ink);font-weight:600}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--stone);border-top:1px solid var(--rule);padding-top:14px;margin-top:26px}
+footer>div:first-child{flex:1 1 520px}footer>div:last-child{display:grid;justify-items:end;gap:4px}
+footer .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--teal)}footer .brand svg{width:20px;height:20px}
+#load{font-size:14px;color:var(--stone);margin-top:14px}
+.embed .logo,.embed #langs{display:none}
+@media(max-width:1000px){.plate{grid-template-columns:minmax(0,1fr)}.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel .find,.panel .here,.panel #c-loc{grid-column:1/-1}}
+@media(max-width:760px){.two,.meth{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0;padding-left:0}.panel{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header.top{flex-direction:column-reverse;gap:14px}.brandbox{justify-items:start;grid-auto-flow:column;align-items:center}.logo{width:150px}.map{aspect-ratio:1/1.02}.drow,.stack{grid-template-columns:minmax(0,90px) minmax(0,1fr)}.axis,.sbar{margin-left:102px}.hrow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px}.seg.modes button{padding:8px 10px;font-size:13.5px}.fig{height:280px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <a class="home" id="home" href="../../#outils" hidden data-t="home">← BukaLab · outils</a>
+  <header class="top">
+    <div>
+      <h1 data-t="title">Où voit-on encore la Voie lactée&nbsp;?</h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <div class="brandbox">
+      <div class="logo" aria-label="BukaLab"> <svg xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="BukaLab" viewBox="0 0 360 93.6" xmlns="http://www.w3.org/2000/svg" version="1.1"> <defs> <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style> </defs> <g id="figure_1"> <g id="patch_1"> <path d="M 0 93.6  L 360 93.6  L 360 0  L 0 0  z " style="fill: none"/> </g> <g id="axes_1"> <g id="text_1"> <g style="fill: var(--logo-buka)" transform="translate(83.117376 60.624003) scale(0.373464 -0.373464)"> <defs> <path id="SegoeUI-Bold-45" d="M 1416 372  L 1403 372  L 1403 0  L 416 0  L 416 4738  L 1403 4738  L 1403 2719  L 1416 2719  Q 1781 3278 2456 3278  Q 3075 3278 3409 2853  Q 3744 2428 3744 1691  Q 3744 891 3353 406  Q 2963 -78 2309 -78  Q 1719 -78 1416 372  z M 1388 1722  L 1388 1394  Q 1388 1084 1566 881  Q 1744 678 2022 678  Q 2359 678 2545 939  Q 2731 1200 2731 1678  Q 2731 2075 2561 2298  Q 2391 2522 2075 2522  Q 1778 2522 1583 2300  Q 1388 2078 1388 1722  z " transform="scale(0.015625)"/> <path id="SegoeUI-Bold-58" d="M 3456 0  L 2472 0  L 2472 488  L 2456 488  Q 2091 -78 1478 -78  Q 366 -78 366 1269  L 366 3200  L 1350 3200  L 1350 1356  Q 1350 678 1888 678  Q 2153 678 2312 864  Q 2472 1050 2472 1369  L 2472 3200  L 3456 3200  L 3456 0  z " transform="scale(0.015625)"/> <path id="SegoeUI-Bold-4e" d="M 3622 0  L 2438 0  L 1416 1588  L 1403 1588  L 1403 0  L 416 0  L 416 4738  L 1403 4738  L 1403 1722  L 1416 1722  L 2369 3200  L 3541 3200  L 2394 1697  L 3622 0  z " transform="scale(0.015625)"/> <path id="SegoeUI-Bold-44" d="M 3078 0  L 2144 0  L 2144 459  L 2131 459  Q 1809 -78 1178 -78  Q 713 -78 445 186  Q 178 450 178 891  Q 178 1822 1281 1966  L 2150 2081  Q 2150 2606 1581 2606  Q 1009 2606 494 2266  L 494 3009  Q 700 3116 1058 3197  Q 1416 3278 1709 3278  Q 3078 3278 3078 1913  L 3078 0  z M 2150 1300  L 2150 1516  L 1569 1441  Q 1088 1378 1088 1006  Q 1088 838 1205 730  Q 1322 622 1522 622  Q 1800 622 1975 814  Q 2150 1006 2150 1300  z " transform="scale(0.015625)"/> </defs> <use xlink:href="#SegoeUI-Bold-45"/> <use xlink:href="#SegoeUI-Bold-58" transform="translate(62.015625 0)"/> <use xlink:href="#SegoeUI-Bold-4e" transform="translate(122.515625 0)"/> <use xlink:href="#SegoeUI-Bold-44" transform="translate(178.421875 0)"/> </g> </g> <g id="text_2"> <g style="fill: var(--logo-lab)" transform="translate(170.114918 60.624003) scale(0.373464 -0.373464)"> <defs> <path id="SegoeUI-Light-4f" d="M 513 0  L 513 4738  L 800 4738  L 800 0  L 513 0  z " transform="scale(0.015625)"/> <path id="SegoeUI-Light-44" d="M 2425 0  L 2425 641  L 2413 641  Q 2259 313 1967 117  Q 1675 -78 1319 -78  Q 863 -78 597 178  Q 331 434 331 825  Q 331 1663 1441 1838  L 2425 1984  Q 2425 3016 1650 3016  Q 1122 3016 622 2591  L 622 2938  Q 800 3078 1104 3178  Q 1409 3278 1678 3278  Q 2172 3278 2442 2972  Q 2713 2666 2713 2081  L 2713 0  L 2425 0  z M 1544 1594  Q 1041 1522 837 1361  Q 634 1200 634 838  Q 634 553 823 368  Q 1013 184 1350 184  Q 1813 184 2119 526  Q 2425 869 2425 1409  L 2425 1722  L 1544 1594  z " transform="scale(0.015625)"/> <path id="SegoeUI-Light-45" d="M 813 569  L 800 569  L 800 0  L 513 0  L 513 4738  L 800 4738  L 800 2541  L 813 2541  Q 984 2894 1304 3086  Q 1625 3278 2009 3278  Q 2619 3278 2961 2858  Q 3303 2438 3303 1716  Q 3303 913 2906 417  Q 2509 -78 1875 -78  Q 1156 -78 813 569  z M 800 1759  L 800 1356  Q 800 875 1103 529  Q 1406 184 1900 184  Q 2391 184 2697 604  Q 3003 1025 3003 1709  Q 3003 2309 2722 2662  Q 2441 3016 1972 3016  Q 1413 3016 1106 2641  Q 800 2266 800 1759  z " transform="scale(0.015625)"/> </defs> <use xlink:href="#SegoeUI-Light-4f"/> <use xlink:href="#SegoeUI-Light-44" transform="translate(20.515625 0)"/> <use xlink:href="#SegoeUI-Light-45" transform="translate(69.9375 0)"/> </g> </g> <g id="patch_2"> <path d="M 18.015132 30.815741  L 25.723428 30.815741  Q 28.292861 30.815741 28.292861 28.246308  L 28.292861 20.538012  Q 28.292861 17.968579 25.723428 17.968579  L 18.015132 17.968579  Q 15.445699 17.968579 15.445699 20.538012  L 15.445699 28.246308  Q 15.445699 30.815741 18.015132 30.815741  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_3"> <path d="M 32.953692 30.815741  L 40.661988 30.815741  Q 43.231421 30.815741 43.231421 28.246308  L 43.231421 20.538012  Q 43.231421 17.968579 40.661988 17.968579  L 32.953692 17.968579  Q 30.384259 17.968579 30.384259 20.538012  L 30.384259 28.246308  Q 30.384259 30.815741 32.953692 30.815741  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_4"> <path d="M 47.892252 30.815741  L 55.600548 30.815741  Q 58.169981 30.815741 58.169981 28.246308  L 58.169981 20.538012  Q 58.169981 17.968579 55.600548 17.968579  L 47.892252 17.968579  Q 45.322819 17.968579 45.322819 20.538012  L 45.322819 28.246308  Q 45.322819 30.815741 47.892252 30.815741  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_5"> <path d="M 62.830812 30.815741  L 70.539108 30.815741  Q 73.108541 30.815741 73.108541 28.246308  L 73.108541 20.538012  Q 73.108541 17.968579 70.539108 17.968579  L 62.830812 17.968579  Q 60.261379 17.968579 60.261379 20.538012  L 60.261379 28.246308  Q 60.261379 30.815741 62.830812 30.815741  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_6"> <path d="M 18.015132 45.754301  L 25.723428 45.754301  Q 28.292861 45.754301 28.292861 43.184868  L 28.292861 35.476572  Q 28.292861 32.907139 25.723428 32.907139  L 18.015132 32.907139  Q 15.445699 32.907139 15.445699 35.476572  L 15.445699 43.184868  Q 15.445699 45.754301 18.015132 45.754301  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_7"> <path d="M 32.953692 45.754301  L 40.661988 45.754301  Q 43.231421 45.754301 43.231421 43.184868  L 43.231421 35.476572  Q 43.231421 32.907139 40.661988 32.907139  L 32.953692 32.907139  Q 30.384259 32.907139 30.384259 35.476572  L 30.384259 43.184868  Q 30.384259 45.754301 32.953692 45.754301  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_8"> <path d="M 47.892252 45.754301  L 55.600548 45.754301  Q 58.169981 45.754301 58.169981 43.184868  L 58.169981 35.476572  Q 58.169981 32.907139 55.600548 32.907139  L 47.892252 32.907139  Q 45.322819 32.907139 45.322819 35.476572  L 45.322819 43.184868  Q 45.322819 45.754301 47.892252 45.754301  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_9"> <path d="M 62.830812 45.754301  L 70.539108 45.754301  Q 73.108541 45.754301 73.108541 43.184868  L 73.108541 35.476572  Q 73.108541 32.907139 70.539108 32.907139  L 62.830812 32.907139  Q 60.261379 32.907139 60.261379 35.476572  L 60.261379 43.184868  Q 60.261379 45.754301 62.830812 45.754301  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_10"> <path d="M 18.015132 60.692861  L 25.723428 60.692861  Q 28.292861 60.692861 28.292861 58.123428  L 28.292861 50.415132  Q 28.292861 47.845699 25.723428 47.845699  L 18.015132 47.845699  Q 15.445699 47.845699 15.445699 50.415132  L 15.445699 58.123428  Q 15.445699 60.692861 18.015132 60.692861  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_11"> <path d="M 32.953692 60.692861  L 40.661988 60.692861  Q 43.231421 60.692861 43.231421 58.123428  L 43.231421 50.415132  Q 43.231421 47.845699 40.661988 47.845699  L 32.953692 47.845699  Q 30.384259 47.845699 30.384259 50.415132  L 30.384259 58.123428  Q 30.384259 60.692861 32.953692 60.692861  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_12"> <path d="M 47.892252 60.692861  L 55.600548 60.692861  Q 58.169981 60.692861 58.169981 58.123428  L 58.169981 50.415132  Q 58.169981 47.845699 55.600548 47.845699  L 47.892252 47.845699  Q 45.322819 47.845699 45.322819 50.415132  L 45.322819 58.123428  Q 45.322819 60.692861 47.892252 60.692861  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_13"> <path d="M 62.830812 60.692861  L 70.539108 60.692861  Q 73.108541 60.692861 73.108541 58.123428  L 73.108541 50.415132  Q 73.108541 47.845699 70.539108 47.845699  L 62.830812 47.845699  Q 60.261379 47.845699 60.261379 50.415132  L 60.261379 58.123428  Q 60.261379 60.692861 62.830812 60.692861  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_14"> <path d="M 18.015132 75.631421  L 25.723428 75.631421  Q 28.292861 75.631421 28.292861 73.061988  L 28.292861 65.353692  Q 28.292861 62.784259 25.723428 62.784259  L 18.015132 62.784259  Q 15.445699 62.784259 15.445699 65.353692  L 15.445699 73.061988  Q 15.445699 75.631421 18.015132 75.631421  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_15"> <path d="M 32.953692 75.631421  L 40.661988 75.631421  Q 43.231421 75.631421 43.231421 73.061988  L 43.231421 65.353692  Q 43.231421 62.784259 40.661988 62.784259  L 32.953692 62.784259  Q 30.384259 62.784259 30.384259 65.353692  L 30.384259 73.061988  Q 30.384259 75.631421 32.953692 75.631421  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_16"> <path d="M 47.892252 75.631421  L 55.600548 75.631421  Q 58.169981 75.631421 58.169981 73.061988  L 58.169981 65.353692  Q 58.169981 62.784259 55.600548 62.784259  L 47.892252 62.784259  Q 45.322819 62.784259 45.322819 65.353692  L 45.322819 73.061988  Q 45.322819 75.631421 47.892252 75.631421  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-on)"/> </g> <g id="patch_17"> <path d="M 62.830812 75.631421  L 70.539108 75.631421  Q 73.108541 75.631421 73.108541 73.061988  L 73.108541 65.353692  Q 73.108541 62.784259 70.539108 62.784259  L 62.830812 62.784259  Q 60.261379 62.784259 60.261379 65.353692  L 60.261379 73.061988  Q 60.261379 75.631421 62.830812 75.631421  z " clip-path="url(#pac146180e9)" style="fill: var(--logo-off)"/> </g> <g id="patch_18"> <path d="M 44.27712 58.750848  C 45.465646 58.750848 46.605653 58.278642 47.446067 57.438227  C 48.286482 56.597813 48.758688 55.457806 48.758688 54.26928  C 48.758688 53.080754 48.286482 51.940747 47.446067 51.100333  C 46.605653 50.259918 45.465646 49.787712 44.27712 49.787712  C 43.088594 49.787712 41.948587 50.259918 41.108173 51.100333  C 40.267758 51.940747 39.795552 53.080754 39.795552 54.26928  C 39.795552 55.457806 40.267758 56.597813 41.108173 57.438227  C 41.948587 58.278642 43.088594 58.750848 44.27712 58.750848  z " clip-path="url(#pac146180e9)" style="fill: #c4622d"/> </g> </g> </g> <defs> <clipPath id="pac146180e9"> <rect x="14.4" y="7.488" width="331.2" height="78.624"/> </clipPath> </defs> </svg> </div>
+      <span class="seg" id="langs" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" aria-pressed="true">FR</button><button type="button" data-l="en" aria-pressed="false">EN</button></span>
+    </div>
+  </header>
+  <div class="kpis">
+    <div class="kpi"><b id="k1"></b><span id="k1t"></span></div>
+    <div class="kpi"><b id="k2"></b><span id="k2t"></span></div>
+    <div class="kpi"><b id="k3"></b><span id="k3t"></span></div>
+    <div class="kpi"><b id="k4"></b><span id="k4t"></span></div>
+  </div>
+  <div id="load">…</div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="plate">
+    <div>
+      <div class="mbar">
+        <span class="seg modes" id="modes" role="group" aria-label="Carte"><button type="button" data-m="sky" data-t="mSky"></button><button type="button" data-m="drive" data-t="mDrive"></button><button type="button" data-m="src" data-t="mSrc"></button><button type="button" data-m="chg" data-t="mChg"></button></span>
+        <label class="opac" for="op"><span data-t="opL"></span><input type="range" id="op" min="0" max="100" step="5" value="100"><output id="opv" for="op"></output></label>
+      </div>
+      <div class="cap"><span class="l">a</span><span id="cap"></span></div>
+      <div class="map" id="map" role="application" aria-describedby="maphint">
+        <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="cvd"></canvas><svg id="ov"></svg></div>
+      </div>
+      <div class="mleg" id="mleg"></div>
+      <p class="maphint" id="maphint" data-t="mapHint"></p>
+    </div>
+    <div class="panel">
+      <div class="find">
+        <label for="q" data-t="findL"></label>
+        <div class="row"><input type="search" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list"><button type="button" class="btn" id="geo" data-t="geo"></button></div>
+        <ul id="sugg" role="listbox" hidden></ul>
+        <p id="gmsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card here" id="c-here"><div class="k" data-t="kHere"></div><div id="r-here" class="empty" data-t="empty"></div></div>
+      <div class="card" id="c-o1"><div class="k"><i style="background:var(--blue)"></i><span data-t="kO1"></span></div><div id="r-o1" class="empty">—</div></div>
+      <div class="card" id="c-o2"><div class="k"><i style="background:var(--night)"></i><span data-t="kO2"></span></div><div id="r-o2" class="empty">—</div></div>
+      <div class="card" id="c-loc"><div class="k"><i style="background:var(--sun)"></i><span data-t="kLoc"></span></div><div id="r-loc" class="empty">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="band sec">
+  <div class="two">
+    <div>
+      <h2 data-t="citT"></h2>
+      <p class="muted" data-t="citP"></p>
+      <div class="key"><span><i style="background:var(--blue)"></i><span data-t="kO1"></span></span><span><i style="background:var(--night)"></i><span data-t="kO2"></span></span></div>
+      <div id="cities"></div>
+      <div class="axis" id="cit-ax"></div>
+    </div>
+    <div>
+      <h2 data-t="regT"></h2>
+      <p class="muted" data-t="regP"></p>
+      <div id="stacks"></div>
+      <div class="sbar"><span>0&nbsp;%</span><span>50&nbsp;%</span><span>100&nbsp;%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="band sec">
+  <div class="two">
+    <div>
+      <h2 data-t="serT"></h2>
+      <p class="muted" data-t="serP"></p>
+      <div class="key" id="serkey"></div>
+      <div class="fig"><svg id="chart" role="img"></svg></div>
+    </div>
+    <div>
+      <h2 data-t="hotT"></h2>
+      <p class="muted" data-t="hotP"></p>
+      <div id="hots"></div>
+      <p class="muted" style="font-size:13px;margin-top:12px" data-t="hotN"></p>
+    </div>
+  </div>
+</div>
+
+<div class="band sec">
+  <h2 data-t="methT"></h2>
+  <ol class="meth" id="meth"></ol>
+  <footer>
+    <div><span data-t="src"></span><br><span data-t="credit"></span></div>
+    <div style="text-align:right"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="0.4" y="0.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="6.4" y="0.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="12.4" y="0.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="18.4" y="0.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="0.4" y="6.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="6.4" y="6.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="12.4" y="6.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="18.4" y="6.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="0.4" y="12.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="6.4" y="12.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="12.4" y="12.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><rect x="18.4" y="12.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="0.4" y="18.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="6.4" y="18.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="12.4" y="18.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-on)"/><rect x="18.4" y="18.4" width="5.2" height="5.2" rx="1.1" fill="var(--logo-off)"/><circle cx="12" cy="15" r="1.8" fill="#c4622d"/></svg>BukaLab</span><span data-t="domains"></span></div>
+  </footer>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// --- contexte : site BukaLab (iframe même origine ou /outils/) ou visionneuse autonome
+const siteEmbed=(()=>{try{return window.top!==window.self&&!!window.top.document.querySelector('[data-panel="outils"]')}catch(e){return false}})();
+const siteCtx=siteEmbed||location.pathname.includes('/outils/');
+if(siteCtx)document.documentElement.dataset.theme='light';
+if(siteEmbed)document.documentElement.classList.add('embed');
+if(!siteEmbed&&window.top===window.self&&location.pathname.includes('/outils/'))$('#home').hidden=false;
+if(window.top!==window.self&&!siteEmbed)$('#geo').hidden=true;   // géolocalisation refusée dans un cadre tiers
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const siteLang=()=>{try{return siteEmbed&&window.top.BukaLabI18n&&window.top.BukaLabI18n.lang}catch(e){return null}};
+let lang=(new URLSearchParams(location.search).get('lang')||siteLang()||store.get('bukalab-lang')||((navigator.language||'fr').toLowerCase().startsWith('en')?'en':'fr'));if(lang!=='en')lang='fr';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loc=()=>lang==='fr'?'fr-FR':'en-GB';
+const fr=(v,d=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=0)=>(v<0?'−':'+')+fr(Math.abs(v),d);
+const sig=v=>v>=10?fr(v,0):v>=1?fr(v,1):fr(v,2);
+const dur=s=>{const m=Math.round(s/60);if(m<60)return `${m}&nbsp;min`;const h=Math.floor(m/60),r=m%60;return `${h}&nbsp;h&nbsp;${String(r).padStart(2,'0')}`};
+const durTxt=s=>dur(s).replace(/&nbsp;/g,' ');
+// --- palettes
+const ZN=['0','1a','1b','2a','2b','3a','3b','4a','4b','5a','5b','6a','6b','7a','7b'];
+const LPI=['< 0,01','0,01–0,06','0,06–0,11','0,11–0,19','0,19–0,33','0,33–0,58','0,58–1','1–1,7','1,7–3','3–5,2','5,2–9','9–16','16–27','27–47','> 47'];
+const MAG=['22,00','21,99–21,93','21,93–21,89','21,89–21,81','21,81–21,69','21,69–21,51','21,51–21,25','21,25–20,91','20,91–20,49','20,49–20,02','20,02–19,50','19,50–18,95','18,95–18,38','18,38–17,80','< 17,80'];
+const ZC=['#0b1a24','#12293a','#173a52','#1e4d68','#2b6584','#3a7d9c','#78a9bf','#e8e1d2','#eec39b','#e5a577','#dc8c55','#c0602b','#9c4a22','#77351a','#4e2210'];
+const DRC=['#1e4d68','#3a7d9c','#78a9bf','#bcd5de','#eec39b','#dc8c55','#c0602b'],DRE=[0,30,60,90,120,150];
+const drvBin=m=>m<=0.5?0:m<=30?1:m<=60?2:m<=90?3:m<=120?4:m<=150?5:6;
+const SRS=[[0,'#1a2832'],[.18,'#2e3238'],[.33,'#5e3825'],[.48,'#9c4a22'],[.62,'#c4622d'],[.76,'#dc8c55'],[.89,'#eec39b'],[1,'#fff6e6']],SRC0='#111b22';
+const CHC=[null,'#1e4d68','#3a7d9c','#78a9bf','#bcd5de','#e3ded4','#eec39b','#dc8c55','#c0602b','#77351a'],CHA=[0,.42,.72,1],CHBASE='#f4f1eb',LANDBASE='#ebe6dc';
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const tone=k=>k<=4?3:k<=6?2:k<=8?1:0;   // 3 ciel noir · 2 Voie lactée visible · 1 délavée · 0 invisible
+const ink=hex=>{const [r,g,b]=rgb(hex);return .2126*r+.7152*g+.0722*b<140?'#fff':'#15212b'};
+const dec=s=>lang==='fr'?s:s.replace(/,/g,'.');
+const CN={fr:{BE:'Belgique',FR:'France',DE:'Allemagne',LU:'Luxembourg',NL:'Pays-Bas',UK:'Royaume-Uni'},en:{BE:'Belgium',FR:'France',DE:'Germany',LU:'Luxembourg',NL:'Netherlands',UK:'United Kingdom'}};
+// --- textes
+const TX={fr:{
+ home:'← BukaLab · outils',title:'Où voit-on encore la Voie lactée&nbsp;?',
+ lead:o=>`Plus aucun coin de Belgique n'a un ciel vraiment noir&nbsp;: la Voie lactée n'y reste <b>nettement visible que sur ${o.o1}&nbsp;% du territoire</b>, presque tout en Ardenne. Pour un ciel noir, il faut passer la frontière. Mais la nuit belge change vite&nbsp;: vue par satellite vers 1&nbsp;h&nbsp;30, <b>la lumière émise a baissé de ${o.wa}&nbsp;% en Wallonie</b> depuis 2013–2015, où la plupart des communes éteignent désormais l'éclairage public de minuit à 5&nbsp;h.`,
+ k1t:'du territoire belge sous un ciel vraiment noir (lumière artificielle &lt; ⅓ du ciel naturel)',
+ k2t:'où la Voie lactée reste nettement visible (lumière artificielle &lt; ciel naturel)',
+ k3t:o=>`de route depuis Bruxelles jusqu'au ciel vraiment noir le plus proche, près de ${o.n} (${o.c})`,
+ k4t:o=>`de lumière émise en Wallonie entre 2013–15 et 2024, vue par satellite vers 1&nbsp;h&nbsp;30 (Belgique&nbsp;: ${o.be}&nbsp;%)`,
+ mSky:'Ciel',mDrive:'Trajet',mSrc:'Lumière 2024',mChg:'Évolution',
+ cap_sky:'Luminosité artificielle du ciel au zénith, 2025 · maille 1/120°',
+ cap_drive:'Temps de route jusqu’au ciel le plus proche où la Voie lactée est bien visible',
+ cap_src:'Lumière émise vers le ciel, 2024 · satellite VIIRS, maille 15″ (≈ 300 × 460 m)',
+ cap_chg:'Évolution de la lumière émise, 2013–2015 → 2024 · satellite VIIRS, maille 15″',
+ mapHint:'Cliquer en Belgique pour choisir un départ, hors de Belgique pour effacer la sélection. Le curseur règle l’opacité de la couche&nbsp;; à 0&nbsp;%, il ne reste que le fond de carte.',opL:'Opacité',cleared:'Sélection effacée.',
+ findL:'Ta commune ou ton village',geo:'Me localiser',ph:'Ex. Namur, Ostende, Bütgenbach…',
+ kHere:'Ton ciel',empty:'Choisis un lieu&nbsp;: recherche, localisation ou clic sur la carte.',
+ kO1:'Voie lactée bien visible',kO2:'Ciel vraiment noir',kLoc:'Lumière émise autour de toi',
+ already:'Tu y es déjà&nbsp;: éloigne-toi des lampadaires, attends une nuit claire sans Lune.',
+ near:o=>`près de <b>${o.n}</b> (${o.c}), ${o.km}&nbsp;km de route`,
+ hereS:o=>`Zone ${o.z} · lumière artificielle = ${o.l} × le ciel naturel · ≈ ${o.m}&nbsp;mag/arcsec²`,
+ locS:o=>`Dans un rayon de 5&nbsp;km, 2024 comparé à 2013–15. Niveau 2024&nbsp;: <b>${o.r}&nbsp;nW/cm²/sr</b>, ${o.x} la moyenne belge.`,
+ locDark:o=>`Trop peu de lumière dans un rayon de 5&nbsp;km en 2013–15 pour un pourcentage. Niveau 2024&nbsp;: <b>${o.r}&nbsp;nW/cm²/sr</b> (moyenne belge ${o.m}).`,
+ xTimes:v=>`${v}&nbsp;×`,
+ waTip:'Depuis fin 2022, la majorité des communes wallonnes éteignent l’éclairage public de minuit à 5&nbsp;h, au moins en semaine. Après minuit, le ciel y est souvent plus noir qu’en soirée&nbsp;: c’est ce ciel-là que montrent la carte et le satellite (passage vers 1&nbsp;h&nbsp;30).',
+ v3:'Ciel vraiment noir',v2:'Voie lactée bien visible',v1:'Voie lactée délavée',v0:'Voie lactée invisible',
+ lg3:'Ciel vraiment noir',lg2:'Voie lactée bien visible',lg1:'Délavée',lg0:'Invisible',
+ legSky:'Zones de l’atlas · lumière artificielle en multiple du ciel naturel au survol.',
+ legDrive:'Voiture, sans trafic, depuis une grille de départs de 2,4 × 2,8 km.',onSite:'sur place',
+ legSrc:o=>`Radiance en nW/cm²/sr, échelle logarithmique. Moyenne belge&nbsp;: ${o.m}.`,
+ legChg:'Pâle&nbsp;: trop peu de lumière pour juger. Le satellite voit mal le bleu des LED&nbsp;: une baisse n’est pas forcément moins de lumière visible.',
+ less:'moins de lumière',more:'plus de lumière',
+ outBE:'Clique en Belgique&nbsp;: les temps de route sont calculés depuis le territoire belge.',
+ geoNo:'Localisation indisponible ou refusée.',geoOut:'Tu sembles hors de Belgique&nbsp;: choisis un lieu belge.',geoWait:'Localisation…',
+ noRes:'Aucun lieu trouvé.',
+ tZone:'Zone',tLpi:'Artificiel / naturel',tMag:'Ciel au zénith',tFrom:'Depuis ce point',tRad:'Radiance 2024',tBe:'Moyenne belge',tChg:'2013–15 → 2024',tWeak:'trop peu de lumière pour juger',tNone:'pas de lumière détectée',
+ citT:'Depuis les grandes villes',citP:'Temps de route en voiture, sans trafic, jusqu’au point accessible le plus rapide de chaque catégorie de ciel. Cliquer sur une ville la place sur la carte.',
+ regT:'Région par région',regP:'Part de la surface de chaque région dans chaque zone de l’atlas. Bruxelles n’a pas un km² où la Voie lactée se devine.',
+ rbxl:'Bruxelles',rvl:'Flandre',rwa:'Wallonie',rbe:'Belgique',
+ serT:'Dix ans de nuits belges vues du ciel',
+ serP:'Lumière totale émise vers le ciel (radiance × surface), indice 2013–2015 = 100. Le satellite passe vers 1&nbsp;h&nbsp;30&nbsp;: la chute de 2022–2023 suit les extinctions nocturnes décidées pendant la crise de l’énergie.',
+ ann:'Fin 2022&nbsp;: extinctions',base100:'2013–15 = 100',
+ hotT:'Ce qui a changé, lieu par lieu',hotP:'Lumière émise dans un rayon de 2&nbsp;km, 2024 comparé à 2013–2015. Cliquer sur un lieu le montre sur la carte d’évolution.',
+ hotN:'Ports en hausse, villes wallonnes et serres horticoles en baisse. Les serres (zones de serres OpenStreetMap à moins de 300&nbsp;m des plus fortes baisses) éclairent moins leurs cultures la nuit.',
+ methT:'Méthode, vérifications et limites',
+ meth:o=>[
+ `<b>Luminosité du ciel.</b> Atlas de la luminosité artificielle du ciel nocturne de David Lorenz, édition 2025&nbsp;: recalcul de l’atlas mondial de Cinzano et Falchi à partir des lumières nocturnes VIIRS 2024. C’est un modèle de diffusion de la lumière dans l’atmosphère, pas une mesure&nbsp;; maille de 1/120° (environ 0,6&nbsp;×&nbsp;0,9&nbsp;km). Ce n’est pas l’échelle de Bortle, qui juge tout le ciel à l’œil, horizon compris.`,
+ `<b>Seuils.</b> « Voie lactée bien visible » quand la lumière artificielle reste sous le ciel naturel (22,0&nbsp;mag/arcsec²), zones 3b et plus sombres. « Ciel vraiment noir » sous un tiers, zones 2b et plus sombres. Selon Falchi et al. (2016), la Voie lactée disparaît vers 20,6–20,0&nbsp;mag/arcsec² au zénith, soit les zones 4b–5a.`,
+ `<b>Vérification de l’atlas.</b> Comparé aux mesures au sol de 27 photomètres SQM des Pays-Bas (Shah et al. 2025, nuits claires sans Lune de janvier 2020)&nbsp;: corrélation de rang 0,91, écart moyen de 0,15&nbsp;mag (mesures un peu plus sombres), 26 stations sur 27 dans la bonne zone à une zone près. Un halo recalculé ici à partir des images VIIRS 2024 donne la même hiérarchie sur la Belgique (corrélation 0,91). Aucun réseau de mesures belge n’est publié.`,
+ `<b>Temps de route.</b> ${o.n} points de départ sur une grille d’environ 2,4&nbsp;×&nbsp;2,8&nbsp;km. Arrivées&nbsp;: ${o.t1} points de route dans une zone où la Voie lactée est bien visible et ${o.t2} dans une zone de ciel vraiment noir, en Belgique et dans les pays voisins, à moins de 400&nbsp;m d’une voie carrossable. OSRM (OpenStreetMap, voiture, sans trafic) calcule le trajet vers une arrivée par maille de 0,1° (0,05° pour le ciel noir) sur toute la zone, puis vers toutes les arrivées des mailles à moins de 6&nbsp;minutes de la meilleure. La première version ne testait que les 8 arrivées les plus proches à vol d’oiseau et surestimait certains trajets jusqu’à ${o.g}&nbsp;minutes. Contrôle sur 18 départs tirés au hasard, vers toutes les arrivées sans présélection&nbsp;: écart médian nul, 6&nbsp;minutes au pire.`,
+ `<b>Lumière émise.</b> Composites annuels VIIRS Nighttime Lights V2 (Earth Observation Group, Elvidge et al. 2021), diffusés par OpenGeoHub (Zenodo, CC&nbsp;BY&nbsp;4.0), maille 15″. Échelle harmonisée (2013–2021 stockés ×10). 2012, année incomplète, est écartée. Régions&nbsp;: NUTS 2024. Évolution par pixel lissée sur environ 400&nbsp;m.`,
+ `<b>Ce que voit le satellite.</b> VIIRS passe vers 1&nbsp;h&nbsp;30 et capte peu le bleu&nbsp;: le passage aux LED blanches fait baisser la mesure même à lumière égale. La chute wallonne coïncide avec les extinctions de 2022&nbsp;: berme centrale des autoroutes éteinte dès le 21 septembre (<a href="https://www.rtbf.be/article/l-extinction-de-l-eclairage-en-berme-centrale-sur-les-autoroutes-de-wallonie-a-debute-11070143">RTBF</a>), nationales à −30&nbsp;% de 22&nbsp;h à 5&nbsp;h (<a href="https://www.lalibre.be/economie/conjoncture/2022/11/25/la-wallonie-reduit-leclairage-led-de-30-le-long-des-nationales-OIVYJZAPXNDE7BQWM64ZVXREFU/">La Libre</a>), 164 communes sans éclairage public de minuit à 5&nbsp;h dès le 1<sup>er</sup> novembre (<a href="https://www.lavenir.net/actu/belgique/2022/10/27/eclairage-public-164-communes-wallonnes-leteindront-a-partir-du-1er-novembre-YH5BHGOKQJAIRFDTFW6YYGHQWE/">L’Avenir</a>). Le ciel de début de soirée peut donc être plus clair que la carte.`,
+ `Un clic ou une recherche renvoie le point de grille le plus proche&nbsp;: compter quelques minutes d’écart. Les noms d’arrivée désignent la localité OpenStreetMap la plus proche, pas un site d’observation aménagé&nbsp;: vérifier l’accès et la sécurité sur place.`,
+ `Un ciel noir sur la carte ne suffit pas&nbsp;: il faut aussi une nuit sans nuages et sans Lune, et laisser à l’œil 20 à 30 minutes pour s’habituer au noir. En été, la Voie lactée est la plus spectaculaire vers le sud en fin de soirée.`],
+ src:'Données : D. Lorenz, Light Pollution Atlas 2025 (djlorenz.github.io) · VIIRS VNL V2 (EOG, Colorado School of Mines ; Elvidge et al. 2021) via OpenGeoHub, CC BY 4.0 · OSRM et © contributeurs OpenStreetMap (ODbL), itinéraires, localités et serres · Eurostat GISCO, frontières et NUTS 2024, © EuroGeographics · Falchi et al. (2016), Science Advances · Shah et al. (2025), mesures SQM.',
+ credit:'Conception, traitement et cartographie : Arnaud Geyssels — BukaLab, 2026.',domains:'Sciences · Biostatistiques · Biologie · Géomatique · IA · Développement · Télédétection',
+ load:o=>`Chargement… ${o.k}`,loadErr:'Les données n’ont pas pu être chargées',mapAria:'Carte de la pollution lumineuse en Belgique et alentour',chartAria:'Courbes de la lumière émise par région, 2013 à 2024'},
+en:{
+ home:'← BukaLab · tools',title:'Where can you still see the Milky Way?',
+ lead:o=>`Not a single corner of Belgium still has a truly dark sky: the Milky Way remains <b>clearly visible on only ${o.o1}% of the country</b>, almost all of it in the Ardennes. For a dark sky you have to cross the border. Yet Belgian nights are changing fast: seen by satellite at about 1:30 a.m., <b>light emitted in Wallonia has fallen by ${o.wa}%</b> since 2013–2015, as most municipalities now switch off street lighting from midnight to 5 a.m.`,
+ k1t:'of Belgium under a truly dark sky (artificial light &lt; ⅓ of the natural sky)',
+ k2t:'where the Milky Way is still clearly visible (artificial light &lt; natural sky)',
+ k3t:o=>`drive from Brussels to the nearest truly dark sky, near ${o.n} (${o.c})`,
+ k4t:o=>`light emitted in Wallonia between 2013–15 and 2024, seen by satellite at about 1:30 a.m. (Belgium: ${o.be}%)`,
+ mSky:'Sky',mDrive:'Drive',mSrc:'Light 2024',mChg:'Change',
+ cap_sky:'Artificial sky brightness at zenith, 2025 · 1/120° grid',
+ cap_drive:'Drive time to the nearest sky where the Milky Way is clearly visible',
+ cap_src:'Light emitted towards the sky, 2024 · VIIRS satellite, 15″ grid (≈ 300 × 460 m)',
+ cap_chg:'Change in emitted light, 2013–2015 → 2024 · VIIRS satellite, 15″ grid',
+ mapHint:'Click inside Belgium to choose a starting point, outside Belgium to clear it. The slider sets the layer’s opacity; at 0% only the base map remains.',opL:'Opacity',cleared:'Selection cleared.',
+ findL:'Your town or village',geo:'Locate me',ph:'E.g. Namur, Ostend, Bütgenbach…',
+ kHere:'Your sky',empty:'Choose a place: search, locate yourself or click on the map.',
+ kO1:'Milky Way clearly visible',kO2:'Truly dark sky',kLoc:'Light emitted around you',
+ already:'You are already there: get away from street lights and wait for a clear, moonless night.',
+ near:o=>`near <b>${o.n}</b> (${o.c}), ${o.km} km by road`,
+ hereS:o=>`Zone ${o.z} · artificial light = ${o.l} × the natural sky · ≈ ${o.m} mag/arcsec²`,
+ locS:o=>`Within 5 km, 2024 compared with 2013–15. 2024 level: <b>${o.r} nW/cm²/sr</b>, ${o.x} the Belgian average.`,
+ locDark:o=>`Too little light within 5 km in 2013–15 for a percentage. 2024 level: <b>${o.r} nW/cm²/sr</b> (Belgian average ${o.m}).`,
+ xTimes:v=>`${v}&nbsp;×`,
+ waTip:'Since late 2022, most Walloon municipalities switch off street lighting from midnight to 5 a.m., at least on weeknights. After midnight the sky there is often darker than in the evening: that is the sky the map and the satellite show (overpass at about 1:30 a.m.).',
+ v3:'Truly dark sky',v2:'Milky Way clearly visible',v1:'Milky Way washed out',v0:'Milky Way invisible',
+ lg3:'Truly dark sky',lg2:'Milky Way clearly visible',lg1:'Washed out',lg0:'Invisible',
+ legSky:'Atlas zones · artificial light as a multiple of the natural sky on hover.',
+ legDrive:'By car, without traffic, from a grid of starting points 2.4 × 2.8 km apart.',onSite:'on site',
+ legSrc:o=>`Radiance in nW/cm²/sr, log scale. Belgian average: ${o.m}.`,
+ legChg:'Pale: too little light to judge. The satellite barely sees the blue of LEDs: a drop is not necessarily less visible light.',
+ less:'less light',more:'more light',
+ outBE:'Click inside Belgium: drive times are computed from Belgian territory.',
+ geoNo:'Location unavailable or denied.',geoOut:'You seem to be outside Belgium: pick a Belgian place.',geoWait:'Locating…',
+ noRes:'No place found.',
+ tZone:'Zone',tLpi:'Artificial / natural',tMag:'Sky at zenith',tFrom:'From this point',tRad:'Radiance 2024',tBe:'Belgian average',tChg:'2013–15 → 2024',tWeak:'too little light to judge',tNone:'no light detected',
+ citT:'From the main cities',citP:'Drive time by car, without traffic, to the fastest reachable point in each sky category. Click a city to place it on the map.',
+ regT:'Region by region',regP:'Share of each region’s area in each atlas zone. Brussels has not a single km² where the Milky Way can be made out.',
+ rbxl:'Brussels',rvl:'Flanders',rwa:'Wallonia',rbe:'Belgium',
+ serT:'Ten years of Belgian nights seen from space',
+ serP:'Total light emitted towards the sky (radiance × area), index 2013–2015 = 100. The satellite passes at about 1:30 a.m.: the 2022–2023 drop follows the night-time switch-offs decided during the energy crisis.',
+ ann:'Late 2022: switch-offs',base100:'2013–15 = 100',
+ hotT:'What changed, place by place',hotP:'Light emitted within 2 km, 2024 compared with 2013–2015. Click a place to see it on the change map.',
+ hotN:'Ports up, Walloon cities and greenhouses down. The greenhouses (OpenStreetMap greenhouse areas within 300 m of the steepest drops) light their crops less at night.',
+ methT:'Method, checks and limits',
+ meth:o=>[
+ `<b>Sky brightness.</b> David Lorenz’s atlas of artificial night sky brightness, 2025 edition: a recalculation of the Cinzano and Falchi world atlas from 2024 VIIRS night lights. It is a model of how light scatters in the atmosphere, not a measurement; grid of 1/120° (about 0.6 × 0.9 km). It is not the Bortle scale, which judges the whole sky by eye, horizon included.`,
+ `<b>Thresholds.</b> “Milky Way clearly visible” when artificial light stays below the natural sky (22.0 mag/arcsec²), zone 3b and darker. “Truly dark sky” below a third of it, zone 2b and darker. According to Falchi et al. (2016), the Milky Way disappears at about 20.6–20.0 mag/arcsec² at zenith, i.e. zones 4b–5a.`,
+ `<b>Checking the atlas.</b> Against ground measurements from 27 SQM photometers in the Netherlands (Shah et al. 2025, clear moonless nights of January 2020): rank correlation 0.91, mean offset 0.15 mag (measurements slightly darker), 26 of 27 stations within one zone. A sky glow recomputed here from the 2024 VIIRS images gives the same ranking over Belgium (correlation 0.91). No Belgian measurement network is published.`,
+ `<b>Drive times.</b> ${o.n} starting points on a grid of about 2.4 × 2.8 km. Destinations: ${o.t1} road points in a zone where the Milky Way is clearly visible and ${o.t2} in a truly dark zone, in Belgium and neighbouring countries, within 400 m of a drivable road. OSRM (OpenStreetMap, car, no traffic) computes the route to one destination per 0.1° cell (0.05° for dark skies) over the whole area, then to every destination in the cells within 6 minutes of the best. The first version only tested the 8 destinations nearest as the crow flies and overestimated some trips by up to ${o.g} minutes. Check on 18 random starting points, against every destination without preselection: median difference zero, 6 minutes at worst.`,
+ `<b>Emitted light.</b> VIIRS Nighttime Lights V2 annual composites (Earth Observation Group, Elvidge et al. 2021), distributed by OpenGeoHub (Zenodo, CC BY 4.0), 15″ grid. Scale harmonised (2013–2021 stored ×10). 2012, an incomplete year, is left out. Regions: NUTS 2024. Per-pixel change smoothed over about 400 m.`,
+ `<b>What the satellite sees.</b> VIIRS passes at about 1:30 a.m. and picks up little blue: switching to white LEDs lowers the reading even with the same light. The Walloon drop coincides with the 2022 switch-offs: central motorway lighting off from 21 September (<a href="https://www.rtbf.be/article/l-extinction-de-l-eclairage-en-berme-centrale-sur-les-autoroutes-de-wallonie-a-debute-11070143">RTBF</a>), main roads dimmed by 30% from 10 p.m. to 5 a.m. (<a href="https://www.lalibre.be/economie/conjoncture/2022/11/25/la-wallonie-reduit-leclairage-led-de-30-le-long-des-nationales-OIVYJZAPXNDE7BQWM64ZVXREFU/">La Libre</a>), 164 municipalities without street lighting from midnight to 5 a.m. from 1 November (<a href="https://www.lavenir.net/actu/belgique/2022/10/27/eclairage-public-164-communes-wallonnes-leteindront-a-partir-du-1er-novembre-YH5BHGOKQJAIRFDTFW6YYGHQWE/">L’Avenir</a>). Early-evening skies can therefore be brighter than the map.`,
+ `A click or search returns the nearest grid point: allow a few minutes of error. Destination names refer to the nearest OpenStreetMap locality, not to an equipped observing site: check access and safety on the spot.`,
+ `A dark sky on the map is not enough: you also need a cloudless, moonless night, and 20 to 30 minutes for your eyes to adapt to the dark. In summer the Milky Way is at its finest towards the south late in the evening.`],
+ src:'Data: D. Lorenz, Light Pollution Atlas 2025 (djlorenz.github.io) · VIIRS VNL V2 (EOG, Colorado School of Mines; Elvidge et al. 2021) via OpenGeoHub, CC BY 4.0 · OSRM and © OpenStreetMap contributors (ODbL), routes, places and greenhouses · Eurostat GISCO, 2024 borders and NUTS, © EuroGeographics · Falchi et al. (2016), Science Advances · Shah et al. (2025), SQM measurements.',
+ credit:'Design, processing and cartography: Arnaud Geyssels — BukaLab, 2026.',domains:'Science · Biostatistics · Biology · Geomatics · AI · Development · Remote sensing',
+ load:o=>`Loading… ${o.k}`,loadErr:'The data could not be loaded',mapAria:'Map of light pollution in and around Belgium',chartAria:'Lines of emitted light by region, 2013 to 2024'}};
+const T=(k,o)=>{const v=TX[lang][k];return typeof v==='function'?v(o||{}):v};
+const ROUTE_GAIN=24;   // écart maximal observé entre la v1 (8 arrivées) et un contrôle à 40 arrivées, en minutes
+// --- données
+let D,G,BE,LAND,WA,SRC=null,CHG=null,DG=null,IDX8=null,home=null,M=null,hl=null,op=Math.max(0,Math.min(1,+(store.get('vl-op')??100)/100||0)),mode=store.get('vl-mode')||'sky';
+if(!['sky','drive','src','chg'].includes(mode))mode='sky';
+function grid(g){const v=new Uint8Array(g.nx*g.ny);let p=0,n='';for(const ch of g.rle){if(ch>='0'&&ch<='9'){n+=ch;continue}const c=ch.charCodeAt(0)-97,k=n?+n:1;v.fill(c,p,p+k);p+=k;n=''}return {...g,v}}
+const zAt=(lon,lat)=>{const i=Math.floor((lon-G.lon0)/G.step),j=Math.floor((G.lat1-lat)/G.step);if(i<0||j<0||i>=G.nx||j>=G.ny)return null;return G.v[j*G.nx+i]};
+const vAt=(arr,lon,lat)=>{const V=D.viirs,i=Math.floor((lon-V.lon0)/V.step),j=Math.floor((V.lat1-lat)/V.step);if(!arr||i<0||j<0||i>=V.nx||j>=V.ny)return null;return arr[j*V.nx+i]};
+const radOf=k=>k?Math.pow(10,Math.log10(D.viirs.lo)+(k-1)/254*Math.log10(D.viirs.hi/D.viirs.lo)):0;
+const cname=c=>CN[lang][c]||c;
+// grille des départs (pas 4/120° en longitude, 3/120° en latitude) -> minutes vers « Voie lactée bien visible »
+const DGP={lon0:1+1.5/120,lat1:52.5-1.5/120,sx:4/120,sy:3/120};
+function driveGrid(){let mi=1e9,ma=-1e9,mj=1e9,mja=-1e9;const ij=D.origins.map(o=>{const i=Math.round((o[0]-DGP.lon0)/DGP.sx),j=Math.round((DGP.lat1-o[1])/DGP.sy);mi=Math.min(mi,i);ma=Math.max(ma,i);mj=Math.min(mj,j);mja=Math.max(mja,j);return [i,j]});
+  const nx=ma-mi+1,ny=mja-mj+1,v=new Float32Array(nx*ny).fill(NaN);ij.forEach(([i,j],n)=>{const r=D.o1[n];if(r)v[(j-mj)*nx+(i-mi)]=r[0]<0?0:r[1]/60});
+  return {lon0:DGP.lon0+mi*DGP.sx-DGP.sx/2,lat1:DGP.lat1-mj*DGP.sy+DGP.sy/2,sx:DGP.sx,sy:DGP.sy,nx,ny,v}}
+// --- chargement
+async function getJSON(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);if(!r.body||!r.body.getReader)return r.json();
+  const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got)}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}
+async function getPNG(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);
+  const d=x.getImageData(0,0,c.width,c.height).data,v=new Uint8Array(c.width*c.height);for(let i=0;i<v.length;i++)v[i]=d[i*4];return v}
+// --- carte
+const FIT={type:'Feature',geometry:{type:'Polygon',coordinates:[[[2.45,49.0],[2.45,51.58],[6.75,51.58],[6.75,49.0],[2.45,49.0]]]}};
+const baseProj=(W,H)=>d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],FIT);
+const proj=baseProj;
+// index et poids bilinéaires par colonne / par ligne (la projection de Mercator est séparable)
+function axis(vals,o,st,n,dir){const L=vals.length,A=new Int32Array(L),B=new Int32Array(L),Wt=new Float32Array(L);
+  for(let k=0;k<L;k++){const f=dir*(vals[k]-o)/st-.5;if(f<-1||f>n){A[k]=-1;continue}let a=Math.floor(f);Wt[k]=f-a;B[k]=Math.min(n-1,a+1);A[k]=Math.max(0,a);if(a<0)Wt[k]=1;if(a>=n-1)Wt[k]=0}
+  return {A,B,Wt}}
+const LUTZ=ZC.map(rgb),LUTD=DRC.map(rgb),LUTC=CHC.map(h=>h?rgb(h):[0,0,0]);
+const LUTS=(()=>{const sc=d3.scaleLinear(SRS.map(s=>s[0]),SRS.map(s=>s[1])).interpolate(d3.interpolateRgb);const out=[rgb(SRC0)];for(let k=1;k<256;k++){const c=d3.rgb(sc((k-1)/254));out.push([c.r,c.g,c.b])}return out})();
+function raster(pr,W,H){
+  const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(W*dpr),ch=Math.round(H*dpr),cv=$('#cv');cv.width=cw;cv.height=ch;
+  const cd=$('#cvd');cd.width=cw;cd.height=ch;cd.style.opacity=op;const ctx=cv.getContext('2d'),lons=new Float64Array(cw),lats=new Float64Array(ch);
+  for(let x=0;x<cw;x++)lons[x]=pr.invert([(x+.5)/dpr,H/2])[0];
+  for(let y=0;y<ch;y++)lats[y]=pr.invert([W/2,(y+.5)/dpr])[1];
+  const img=new ImageData(cw,ch),px=img.data;let g,ax,ay;
+  if(mode==='sky'){g=G;ax=axis(lons,g.lon0,g.step,g.nx,1);ay=axis(lats,g.lat1,g.step,g.ny,-1)}
+  else if(mode==='drive'){g=DG;ax=axis(lons,g.lon0,g.sx,g.nx,1);ay=axis(lats,g.lat1,g.sy,g.ny,-1)}
+  else{g=D.viirs;ax=axis(lons,g.lon0,g.step,g.nx,1);ay=axis(lats,g.lat1,g.step,g.ny,-1)}
+  const nx=g.nx,data=mode==='sky'?G.v:mode==='drive'?DG.v:mode==='src'?SRC:CHG;
+  if(data)for(let y=0;y<ch;y++){if(ay.A[y]<0)continue;const r0=ay.A[y]*nx,r1=ay.B[y]*nx,wy=ay.Wt[y];
+    for(let x=0;x<cw;x++){if(ax.A[x]<0)continue;const wx=ax.Wt[x],i0=ax.A[x],i1=ax.B[x],o=(y*cw+x)*4;
+      const w00=(1-wx)*(1-wy),w01=wx*(1-wy),w10=(1-wx)*wy,w11=wx*wy,a=data[r0+i0],b=data[r0+i1],c=data[r1+i0],d=data[r1+i1];
+      if(mode==='sky'){const A=LUTZ[a],B=LUTZ[b],C=LUTZ[c],E=LUTZ[d];for(let k=0;k<3;k++)px[o+k]=A[k]*w00+B[k]*w01+C[k]*w10+E[k]*w11;px[o+3]=255}
+      else if(mode==='src'){const c0=LUTS[Math.round(a*w00+b*w01+c*w10+d*w11)];px[o]=c0[0];px[o+1]=c0[1];px[o+2]=c0[2];px[o+3]=255}
+      else if(mode==='chg'){let sr=0,sg2=0,sb=0,sa=0;for(const [v,w] of [[a,w00],[b,w01],[c,w10],[d,w11]]){const al=CHA[v&3]*w;if(!al)continue;const C2=LUTC[v>>2];sr+=C2[0]*al;sg2+=C2[1]*al;sb+=C2[2]*al;sa+=al}
+        if(sa>0){px[o]=sr/sa;px[o+1]=sg2/sa;px[o+2]=sb/sa;px[o+3]=255*sa}}
+      else{let s=0,sw=0;for(const [v,w] of [[a,w00],[b,w01],[c,w10],[d,w11]])if(!isNaN(v)){s+=v*w;sw+=w}
+        if(sw>0){const C2=LUTD[drvBin(s/sw)];px[o]=C2[0];px[o+1]=C2[1];px[o+2]=C2[2];px[o+3]=255}}}}
+  const oc=document.createElement('canvas');oc.width=cw;oc.height=ch;oc.getContext('2d').putImageData(img,0,0);
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.beginPath();d3.geoPath(pr,ctx)(LAND);ctx.fillStyle=LANDBASE;ctx.fill();ctx.restore();   // fond de carte
+  const dx=cd.getContext('2d'),gp=d3.geoPath(pr,dx);dx.save();dx.setTransform(dpr,0,0,dpr,0,0);dx.beginPath();gp(LAND);dx.clip();
+  if(mode==='src'||mode==='chg'){dx.fillStyle=mode==='src'?SRC0:CHBASE;dx.fill()}
+  if(mode==='drive'){dx.beginPath();gp(BE);dx.clip()}
+  dx.setTransform(1,0,0,1,0,0);dx.drawImage(oc,0,0);dx.restore()}
+function overlay(pr,path,W,H){
+  const s=d3.select('#ov').attr('viewBox',`0 0 ${W} ${H}`).attr('aria-label',T('mapAria'));s.selectAll('*').remove();
+  const night=mode==='src'&&op>=.5,bare=op<.4,lc=night?'#efe8dc':'#15212b',halo=night?'rgba(10,18,24,.85)':'#fff';
+  s.append('g').selectAll('path').data(D.countries.features.filter(f=>f.properties.id!=='BE')).join('path').attr('d',path).attr('fill','none').attr('stroke',night?'rgba(239,232,220,.35)':bare?'#8d989f':'#fff').attr('stroke-opacity',.8).attr('stroke-width',.8);
+  s.append('g').selectAll('path').data(D.provinces.features).join('path').attr('d',path).attr('fill','none').attr('stroke',night?'rgba(239,232,220,.22)':(bare||mode==='chg')?'#a7b0b6':'#fff').attr('stroke-opacity',bare?.9:.45).attr('stroke-width',.5);
+  s.append('g').selectAll('path').data(D.regions.features).join('path').attr('d',path).attr('fill','none').attr('stroke',night?'rgba(239,232,220,.4)':(mode==='chg'||bare)?'#5b6670':'#fff').attr('stroke-opacity',mode==='chg'?.5:.75).attr('stroke-width',.7).attr('stroke-dasharray','3 2');
+  s.append('path').attr('d',path(BE)).attr('fill','none').attr('stroke',lc).attr('stroke-width',1.5).attr('stroke-opacity',night?.75:1);
+  for(const [c,lo,la] of [['FR',4.15,49.25],['DE',6.62,50.12],['NL',5.1,51.62],['LU',6.12,49.82]]){if(c==='NL'&&mode==='chg')continue;const p=pr([lo,la]);if(!p||p[0]<20||p[0]>W-20||p[1]<14||p[1]>H-8)continue;
+    const hw=cname(c).length*4.6+6;p[0]=Math.max(hw,Math.min(W-hw,p[0]));
+    s.append('text').attr('x',p[0]).attr('y',p[1]).attr('text-anchor','middle').attr('font-size',11).attr('letter-spacing','.12em').attr('font-weight',600).attr('fill',night?'rgba(239,232,220,.8)':bare?'#7a858d':'#fff').attr('stroke',night||bare?'none':'rgba(21,33,43,.55)').attr('stroke-width',2.5).attr('paint-order','stroke').text(cname(c).toUpperCase())}
+  const small=W<520,lab=(x,y,t,anchor,fs,w)=>s.append('text').attr('x',x).attr('y',y).attr('text-anchor',anchor||'start').attr('font-size',fs||12).attr('font-weight',w||600).attr('fill',lc).attr('stroke',halo).attr('stroke-width',3).attr('stroke-linejoin','round').attr('paint-order','stroke').text(t);
+  if(mode==='chg'){const keep=(small?['anv','zee','nam','cha']:['anv','zee','ser','bxl','nam','cha','lie']).concat(hl?[hl]:[]);
+    const POS={anv:[12,-14,'start'],zee:[4,-28,'start'],ser:[14,4,'start'],bxl:[-12,16,'end'],nam:[12,16,'start'],cha:[-12,16,'end'],lie:[12,-10,'start'],gnt:[-12,-12,'end'],mon:[-12,16,'end'],ant:[-12,-14,'end'],gan:[-12,16,'end']};
+    for(const h of D.viirs.hot.filter(h=>keep.includes(h.k))){const p=pr([h.x,h.y]);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const q=pr([h.x,h.y+h.r/110.57]),rr=Math.max(4,p[1]-q[1]);
+      s.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',rr).attr('fill','none').attr('stroke',h.k===hl?'#c4622d':'#15212b').attr('stroke-width',h.k===hl?2.6:1.2).attr('stroke-dasharray',h.k===hl?null:'2 2');
+      const [dx,dy,an]=POS[h.k];const nm=(lang==='en'?h.en:h.fr).replace(/, centre|, rive gauche|, left bank| \(.*\)/g,'');
+      s.append('line').attr('x1',p[0]+(dx>0?rr:-rr)*.7).attr('y1',p[1]+(dy>0?rr:-rr)*.7).attr('x2',p[0]+dx).attr('y2',p[1]+dy-4).attr('stroke','#15212b').attr('stroke-width',.8);
+      const t=lab(p[0]+dx+(dx>0?2:-2),p[1]+dy,'',an,12.5,600);t.append('tspan').text(nm+' ');t.append('tspan').attr('font-weight',700).text(sg(h.pct)+' %')}}
+  else for(const c of D.cities){if(small&&!['Bruxelles','Anvers','Liège','Gand','Arlon','Namur'].includes(c.fr))continue;const p=pr([c.x,c.y]);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;
+    s.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',2.4).attr('fill',lc).attr('stroke',halo);const L=c.fr==='Bruxelles',B=c.fr==='Charleroi';lab(p[0]+(L?-5:B?0:5),p[1]+(B?15:-4),lang==='en'?c.en:c.fr,L?'end':B?'middle':'start',small?11:12)}
+  M.ov=s.append('g');drawRoute()}
+function draw(){const el=$('#map'),W=el.clientWidth,H=el.clientHeight;if(!W||!H||!D)return;
+  const pr=proj(W,H),path=d3.geoPath(pr);M={pr,path,W,H};el.classList.toggle('night',mode==='src'&&op>=.5);
+  raster(pr,W,H);overlay(pr,path,W,H)}
+function drawRoute(){if(!M||!M.ov)return;const g=M.ov;g.selectAll('*').remove();if(!home)return;const {pr}=M,h=pr([home.x,home.y]);
+  for(const [k,col] of [['o2','#1e4d68'],['o1','#3a7d9c']]){const r=D[k][home.i];if(!r||r[0]<0)continue;const t=D.targets[k][r[0]],p=pr([t[0],t[1]]);
+    g.append('line').attr('x1',h[0]).attr('y1',h[1]).attr('x2',p[0]).attr('y2',p[1]).attr('stroke','#fff').attr('stroke-width',4.5).attr('stroke-linecap','round').attr('opacity',.9);
+    g.append('line').attr('x1',h[0]).attr('y1',h[1]).attr('x2',p[0]).attr('y2',p[1]).attr('stroke',col).attr('stroke-width',2.2).attr('stroke-dasharray','5 4').attr('stroke-linecap','round');
+    star(g,p,col)}
+  g.append('circle').attr('cx',h[0]).attr('cy',h[1]).attr('r',7).attr('fill','#c4622d').attr('stroke','#fff').attr('stroke-width',2.2);
+  g.append('circle').attr('cx',h[0]).attr('cy',h[1]).attr('r',2).attr('fill','#fff')}
+function star(g,[x,y],col){const pts=d3.range(10).map(i=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?4.2:10;return [x+r*Math.cos(a),y+r*Math.sin(a)]});
+  g.append('polygon').attr('points',pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')).attr('fill',col).attr('stroke','#fff').attr('stroke-width',1.6).attr('stroke-linejoin','round')}
+// --- survol et clic
+const tip=$('#tip');addEventListener('scroll',()=>{tip.style.opacity=0},{passive:true});
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;const tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,e.clientX+14))+'px';tip.style.top=(e.clientY+th+20>innerHeight?e.clientY-th-12:e.clientY+14)+'px'}
+const llOf=e=>{const r=$('#map').getBoundingClientRect();return M.pr.invert([e.clientX-r.left,e.clientY-r.top])};
+const row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
+function hover(e){if(e.pointerType==='touch'||!M)return;const ll=llOf(e);if(!ll||!d3.geoContains(LAND,ll)){tip.style.opacity=0;return}let h='';
+  if(mode==='sky'){const k=zAt(ll[0],ll[1]);if(k==null){tip.style.opacity=0;return}h=`<b>${T('tZone')} ${ZN[k]}</b> · ${T('v'+tone(k))}`+row(T('tLpi'),dec(LPI[k])+' ×')+row(T('tMag'),dec(MAG[k])+' mag/arcsec²')}
+  else if(mode==='drive'){if(!d3.geoContains(BE,ll)){tip.style.opacity=0;return}const i=nearestOrigin(ll[0],ll[1]),f=r=>!r?'—':r[0]<0?T('onSite'):durTxt(r[1]);h=`<b>${T('tFrom')}</b>`+row(T('kO1'),f(D.o1[i]))+row(T('kO2'),f(D.o2[i]))}
+  else if(mode==='src'){const k=vAt(SRC,ll[0],ll[1]);if(k==null){tip.style.opacity=0;return}h=`<b>${T('tRad')}</b>`+row('nW/cm²/sr',k?sig(radOf(k)):'&lt; '+fr(.5,1))+row(T('tBe'),fr(D.viirs.meanrad.be,1))}
+  else{const v=vAt(CHG,ll[0],ll[1]);if(v==null){tip.style.opacity=0;return}const c=v>>2;h=`<b>${T('tChg')}</b>`+row('',!v?T('tWeak'):chgLab(c))}
+  showTip(e,h)}
+function chgLab(c){const E=D.viirs.chgEdges,f=v=>sg(v)+' %';return c<=1?'&lt; '+f(E[0]):c>=9?'&gt; '+f(E[7]):f(E[c-2])+' → '+f(E[c-1])}
+function click(e){if(!M)return;const ll=llOf(e);if(!ll)return;if(!d3.geoContains(BE,ll)){if(home)clearHome();else $('#gmsg').innerHTML=T('outBE');return}$('#gmsg').textContent='';setHome(ll[0],ll[1],null)}
+// --- point de départ
+function nearestOrigin(x,y){const cx=Math.cos(50.5*Math.PI/180);let b=-1,bd=1e9;D.origins.forEach((o,i)=>{const d=((o[0]-x)*cx)**2+(o[1]-y)**2;if(d<bd){bd=d;b=i}});return b}
+function clearHome(){home=null;store.set('vl-home','');$('#q').value='';$('#gmsg').innerHTML=T('cleared');drawRoute();results()}
+function setHome(x,y,name){home={x,y,name,i:nearestOrigin(x,y)};store.set('vl-home',JSON.stringify({x,y,name}));drawRoute();results()}
+function results(){if(!home){$('#r-here').className='empty';$('#r-here').innerHTML=T('empty');for(const k of ['o1','o2','loc']){$('#r-'+k).className='empty';$('#r-'+k).innerHTML='—'}return}
+  const k=zAt(home.x,home.y)??D.ozone[home.i],c=ZC[k];
+  $('#r-here').className='';
+  $('#r-here').innerHTML=`<div class="v"><span class="badge" style="background:${c};color:${ink(c)}">${ZN[k]}</span><span>${T('v'+tone(k))}</span></div><div class="s">${home.name?'<b>'+esc(home.name)+'</b> · ':''}${T('hereS',{z:ZN[k],l:dec(LPI[k]),m:dec(MAG[k])})}</div>`;
+  for(const key of ['o1','o2']){const r=D[key][home.i],el=$('#r-'+key);el.className='';
+    if(!r){el.className='empty';el.innerHTML='—';continue}
+    if(r[0]<0){el.innerHTML=`<div class="v">0&nbsp;min</div><div class="s">${T('already')}</div>`;continue}
+    const t=D.targets[key][r[0]];el.innerHTML=`<div class="v">${dur(r[1])}</div><div class="s">${T('near',{n:esc(t[3]),c:esc(cname(t[4])),km:fr(r[2]/1000)})}</div>`}
+  localCard()}
+function localCard(){const el=$('#r-loc'),L=D.local,i=home.i,ny=L.ny,base=L.base[i],r=L.r24[i],mb=D.viirs.meanrad.be;el.className='';
+  const wa=WA&&d3.geoContains(WA,[home.x,home.y])?`<p class="tipwa">${T('waTip')}</p>`:'';
+  if(base<0.5){el.innerHTML=`<div class="s" style="margin-top:0">${T('locDark',{r:sig(r),m:fr(mb,1)})}</div>${wa}`;return}
+  const idx=d3.range(ny).map(k=>IDX8[i*ny+k]*2),Y=D.viirs.years,ch=idx[ny-1]-100;
+  const w=150,h=40,x=d3.scaleLinear([0,ny-1],[2,w-4]),y=d3.scaleLinear([Math.min(40,d3.min(idx)),Math.max(130,d3.max(idx))],[h-3,3]);
+  const ln=d3.line((d,k)=>x(k),d=>y(d))(idx);
+  const sp=`<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="2" x2="${w-4}" y1="${y(100)}" y2="${y(100)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 2"/><path d="${ln}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(ny-1)}" cy="${y(idx[ny-1])}" r="3.5" fill="var(--sun)"/><text x="2" y="${h+11}" font-size="10" fill="var(--stone)">${Y[0]}</text><text x="${w-4}" y="${h+11}" font-size="10" text-anchor="end" fill="var(--stone)">${Y[ny-1]}</text></svg>`;
+  const xr=r/mb;el.innerHTML=`<div class="locv"><div class="v">${sg(ch)}&nbsp;%</div>${sp}</div><div class="s" style="margin-top:12px">${T('locS',{r:sig(r),x:T('xTimes',xr>=10?fr(xr,0):fr(xr,1))})}</div>${wa}`}
+// --- recherche
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ');
+let IDX=[],sel=-1,cur=[];
+function suggest(){const q=norm($('#q').value.trim()),ul=$('#sugg');if(q.length<2){ul.hidden=true;$('#q').setAttribute('aria-expanded','false');return}
+  const pre=[],mid=[];for(const s of IDX){if(s.k.some(n=>n.startsWith(q)))pre.push(s);else if(s.k.some(n=>n.includes(q)))mid.push(s);if(pre.length>=8)break}
+  cur=pre.concat(mid).slice(0,8);sel=cur.length?0:-1;
+  ul.innerHTML=cur.length?cur.map((s,i)=>`<li role="option" id="sg${i}" aria-selected="${i===sel}">${esc(s.n[0])}${s.n.length>1?` <span>${esc(s.n.slice(1).join(' / '))}</span>`:''}</li>`).join(''):`<li aria-disabled="true">${T('noRes')}</li>`;
+  ul.hidden=false;$('#q').setAttribute('aria-expanded','true');
+  $$('#sugg li[role=option]').forEach((li,i)=>li.addEventListener('mousedown',ev=>{ev.preventDefault();pick(i)}))}
+function pick(i){const s=cur[i];if(!s)return;$('#q').value=s.n[0];$('#sugg').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#gmsg').textContent='';setHome(s.x,s.y,s.n[0])}
+$('#q').addEventListener('input',suggest);
+$('#q').addEventListener('keydown',e=>{const ul=$('#sugg');if(ul.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!cur.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+cur.length)%cur.length;$$('#sugg li').forEach((li,i)=>li.setAttribute('aria-selected',i===sel));$('#q').setAttribute('aria-activedescendant','sg'+sel)}
+  else if(e.key==='Enter'){e.preventDefault();pick(sel)}else if(e.key==='Escape'){ul.hidden=true}});
+$('#q').addEventListener('blur',()=>setTimeout(()=>{$('#sugg').hidden=true},150));
+$('#geo').addEventListener('click',()=>{if(!navigator.geolocation){$('#gmsg').innerHTML=T('geoNo');return}$('#gmsg').innerHTML=T('geoWait');
+  navigator.geolocation.getCurrentPosition(p=>{const x=p.coords.longitude,y=p.coords.latitude;if(!d3.geoContains(BE,[x,y])){$('#gmsg').innerHTML=T('geoOut');return}$('#gmsg').textContent='';$('#q').value='';setHome(x,y,lang==='fr'?'Ta position':'Your location')},
+  ()=>{$('#gmsg').innerHTML=T('geoNo')},{enableHighAccuracy:false,timeout:10000,maximumAge:600000})});
+// --- modes et légendes
+function setMode(m){if(m===mode)return;mode=m;store.set("vl-mode",m);modeUI();draw()}
+function modeUI(){$$('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));$('#cap').innerHTML=T('cap_'+mode);legend()}
+const blocks=(cols,labs,ticks)=>`<div class="lg-bl"><div class="lg-row">${cols.map((c,i)=>`<span><i style="background:${c}"></i>${labs?labs[i]:''}</span>`).join('')}</div>${(ticks||[]).map((t,i)=>`<span class="lg-tk" style="left:${(i+1)*38-1}px">${t}</span>`).join('')}</div>`;
+function legend(){const el=$('#mleg');if(!D){el.innerHTML='';return}
+  if(mode==='sky'){const present=new Set(G.v);const groups=[[2,[5,6]],[1,[7,8]],[0,[9,10,11,12,13,14]]];
+    el.innerHTML=groups.map(([g,ks])=>`<div class="lg-g"><b>${T('lg'+g)}</b><div class="lg-row">${ks.filter(k=>present.has(k)).map(k=>`<span><i style="background:${ZC[k]}"></i>${ZN[k]}</span>`).join('')}</div></div>`).join('')+`<p class="lg-note">${T('legSky')}</p>`}
+  else if(mode==='drive'){el.innerHTML=`<div class="lg-g"><b>${T('kO1')}</b>${blocks(DRC,null,DRE.slice(1).map((v,i,a)=>i===a.length-1?v+'&nbsp;min':v))}</div><div class="lg-g"><span style="display:flex;align-items:center;gap:6px;font-size:12px"><i style="display:inline-block;width:14px;height:12px;border-radius:2px;background:${DRC[0]}"></i>${T('onSite')}</span></div><p class="lg-note">${T('legDrive')}</p>`}
+  else if(mode==='src'){const tk=[0.5,2,10,50,200],pos=v=>(Math.log10(v/D.viirs.lo)/Math.log10(D.viirs.hi/D.viirs.lo)*100).toFixed(1);
+    el.innerHTML=`<div class="lg-g lg-grad"><b>${T('tRad')}</b><i style="background:linear-gradient(90deg,${SRS.map(s=>s[1]+' '+(s[0]*100)+'%').join(',')})"></i><div class="lg-ticks">${tk.map(v=>`<span style="left:${pos(v)}%">${fr(v,v<1?1:0)}</span>`).join('')}</div></div><p class="lg-note">${T('legSrc',{m:fr(D.viirs.meanrad.be,1)})}</p>`}
+  else{const E=D.viirs.chgEdges;el.innerHTML=`<div class="lg-g"><b><span>← ${T('less')}</span> · <span>${T('more')} →</span></b>${blocks(CHC.slice(1),null,E.map(v=>sg(v)))}</div><p class="lg-note">${T('legChg')}</p>`}}
+$$('#modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('#op').value=Math.round(op*100);
+$('#op').addEventListener('input',e=>{const a=[op>=.5,op<.4];op=+e.target.value/100;store.set('vl-op',e.target.value);$('#opv').textContent=fr(op*100)+' %';$('#cvd').style.opacity=op;
+  if(M&&(a[0]!==(op>=.5)||a[1]!==(op<.4))){$('#map').classList.toggle('night',mode==='src'&&op>=.5);overlay(M.pr,M.path,M.W,M.H)}});
+// --- villes, régions
+function cities(){const C=D.cities.map(c=>({...c,a:D.o1[c.i],b:D.o2[c.i]})).filter(c=>c.b&&c.a).sort((p,q)=>p.b[1]-q.b[1]);
+  const mx=Math.ceil(d3.max(C,c=>c.b[1])/3600*2)/2*3600,P=s=>(s/mx*100).toFixed(2)+'%';
+  $('#cities').innerHTML=C.map(c=>{const a=c.a[0]<0?0:c.a[1],b=c.b[1];return `<div class="drow" data-c="${esc(c.fr)}" tabindex="0" role="button"><div class="nm">${esc(lang==='en'?c.en:c.fr)}</div><div class="track">
+    <div class="ln" style="left:${P(a)};width:calc(${P(b)} - ${P(a)})"></div>
+    <div class="dt" style="left:${P(a)};background:var(--blue)"></div><div class="lb" style="left:${P(a)}">${durTxt(a)}</div>
+    <div class="dt" style="left:${P(b)};background:var(--night)"></div><div class="lb" style="left:${P(b)}">${durTxt(b)}</div></div></div>`}).join('');
+  const ticks=d3.range(0,mx/3600+.01,mx/3600>2?1:.5);$('#cit-ax').innerHTML=ticks.map(h=>`<span>${fr(h,h%1?1:0)}&nbsp;h</span>`).join('');
+  $$('#cities .drow').forEach(r=>{const go=()=>{const c=D.cities.find(c=>c.fr===r.dataset.c);setHome(c.x,c.y,lang==='en'?c.en:c.fr);$('#q').value=lang==='en'?c.en:c.fr;$('#map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+    r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
+function stacks(){$('#stacks').innerHTML=['bxl','vl','wa','be'].map(k=>`<div class="stack"><div class="nm">${T('r'+k)}</div><div class="bar">${D.stats[k].map((v,z)=>v>0?`<i style="width:${v}%;background:${ZC[z]}" title="${ZN[z]} · ${fr(v,1)} %"></i>`:'').join('')}</div></div>`).join('')}
+// --- dix ans de nuits : courbes régionales (Wallonie en terracotta, le reste en gris, étiquettes directes)
+const SER=[['be','var(--ink)',2.6,''],['wa','var(--sun)',2.6,''],['vl','var(--stone)',1.6,''],['bxl','var(--stone)',1.6,'5 3']];
+function serKey(){$('#serkey').innerHTML=SER.map(([k,c,w,da])=>`<span><svg width="22" height="10" aria-hidden="true"><line x1="1" x2="21" y1="5" y2="5" stroke="${c}" stroke-width="${w}" stroke-dasharray="${da}"/></svg>${T('r'+k)}</span>`).join('')}
+function chart(){const s=$('#chart');if(!D)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const V=D.viirs,Y=V.years,small=W<520;
+  const m={l:36,r:small?92:112,t:30,b:26},all=Object.values(V.series).flat();
+  const x=d3.scaleLinear([Y[0],Y[Y.length-1]],[m.l,W-m.r]),y=d3.scaleLinear([Math.min(55,d3.min(all)-3),Math.max(115,d3.max(all)+3)],[H-m.b,m.t]).nice();
+  const svg=d3.select(s).attr('viewBox',`0 0 ${W} ${H}`).attr('aria-label',T('chartAria'));svg.selectAll('*').remove();
+  const g=svg.append('g').attr('font-size',12).attr('fill','var(--stone)');
+  for(const v of y.ticks(small?4:5)){g.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','var(--rule)').attr('stroke-dasharray',v===100?'4 3':null).attr('stroke-opacity',v===100?1:.6);g.append('text').attr('x',m.l-6).attr('y',y(v)+4).attr('text-anchor','end').text(v)}
+  g.append('text').attr('x',W-m.r-4).attr('y',y(100)+14).attr('text-anchor','end').attr('font-size',11).text(T('base100').replace(/&nbsp;/g,' '));
+  for(const yr of (small?[2013,2018,2024]:[2013,2016,2019,2022,2024]))g.append('text').attr('x',x(yr)).attr('y',H-6).attr('text-anchor','middle').text(yr);
+  const xa=x(2022);g.append('line').attr('x1',xa).attr('x2',xa).attr('y1',m.t-8).attr('y2',H-m.b).attr('stroke','var(--stone)').attr('stroke-width',1).attr('stroke-dasharray','1 3');
+  g.append('text').attr('x',xa-5).attr('y',m.t-12).attr('text-anchor','end').attr('font-size',12).attr('fill','var(--ink)').text(T('ann').replace(/&nbsp;/g,' '));
+  const ln=d3.line((d,i)=>x(Y[i]),d=>y(d));
+  for(const [k,c,w,da] of SER.slice().reverse())svg.append('path').attr('d',ln(V.series[k])).attr('fill','none').attr('stroke',c).attr('stroke-width',w).attr('stroke-dasharray',da||null).attr('stroke-linejoin','round').attr('stroke-linecap','round');
+  // étiquettes directes en fin de ligne, écartées pour ne pas se chevaucher
+  const labs=SER.map(([k,c])=>({k,c,v:V.series[k][Y.length-1],y:y(V.series[k][Y.length-1])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
+  for(const l of labs){svg.append('circle').attr('cx',x(Y[Y.length-1])).attr('cy',y(l.v)).attr('r',3.5).attr('fill',l.c);
+    const t=svg.append('text').attr('x',x(Y[Y.length-1])+8).attr('y',l.y+4).attr('font-size',12.5).attr('fill','var(--ink)');t.append('tspan').attr('font-weight',600).text(T('r'+l.k)+' ');t.append('tspan').text(fr(l.v,0))}
+  const cross=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--stone)').attr('opacity',0);
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
+    .on('pointermove',e=>{const [px]=d3.pointer(e),i=Math.max(0,Math.min(Y.length-1,Math.round(x.invert(px)-Y[0])));cross.attr('x1',x(Y[i])).attr('x2',x(Y[i])).attr('opacity',.5);
+      showTip(e,`<b>${Y[i]}</b>`+SER.map(([k])=>row(T('r'+k),fr(V.series[k][i],0))).join(''))})
+    .on('pointerleave',()=>{cross.attr('opacity',0);tip.style.opacity=0})}
+function hots(){const H=D.viirs.hot.slice().sort((a,b)=>b.pct-a.pct),mx=d3.max(H,h=>Math.abs(h.pct));
+  $('#hots').innerHTML=H.map(h=>{const w=Math.abs(h.pct)/mx*50;return `<div class="hrow" data-k="${esc(h.k)}" tabindex="0" role="button"><div class="nm">${esc(lang==='en'?h.en:h.fr)}</div><div class="tr"><i style="${h.pct<0?`right:50%`:`left:50%`};width:${w.toFixed(1)}%;background:${h.pct<0?'#3a7d9c':'#c4622d'}"></i></div><div class="pv">${sg(h.pct)}&nbsp;%</div></div>`}).join('');
+  $$('#hots .hrow').forEach(r=>{const go=()=>{const h=D.viirs.hot.find(h=>h.k===r.dataset.k);setMode('chg');$('#map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});hl=h.k;draw()};
+    r.addEventListener('click',go);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})}
+// --- textes et chiffres clés
+function sumZ(k,a,b){return D.stats[k].slice(a,b+1).reduce((s,v)=>s+v,0)}
+function texts(){document.documentElement.lang=lang;document.title=lang==='en'?'Where can you still see the Milky Way?':'Où voit-on encore la Voie lactée ?';
+  $$('[data-t]').forEach(e=>e.innerHTML=T(e.dataset.t));$$('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));$('#q').placeholder=T('ph');
+  modeUI();$('#opv').textContent=fr(op*100)+' %';
+  if(!D)return;
+  const o2=sumZ('be',0,4),o1=sumZ('be',0,6),S=D.viirs.series,last=a=>a[a.length-1]-100;
+  $('#lead').innerHTML=T('lead',{o1:fr(o1,0),wa:fr(-last(S.wa),0)});
+  $('#k1').textContent=fr(o2,0)+' %';$('#k1t').innerHTML=T('k1t');
+  $('#k2').textContent=fr(o1,0)+' %';$('#k2t').innerHTML=T('k2t');
+  const bx=D.cities.find(c=>c.fr==='Bruxelles'),r=D.o2[bx.i],t=D.targets.o2[r[0]];$('#k3').innerHTML=dur(r[1]);$('#k3t').innerHTML=T('k3t',{n:esc(t[3]),c:esc(cname(t[4]))});
+  $('#k4').innerHTML=sg(last(S.wa))+'&nbsp;%';$('#k4t').innerHTML=T('k4t',{be:sg(last(S.be))});
+  $('#meth').innerHTML=T('meth',{n:fr(D.meta.nOrigins),t1:fr(D.meta.nT1),t2:fr(D.meta.nT2),g:ROUTE_GAIN}).map(s=>`<li>${s}</li>`).join('');
+  serKey();cities();stacks();hots();chart();results()}
+function setLang(l){if(l!==lang&&(l==='fr'||l==='en')){lang=l;texts();draw()}}
+let raf;const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{draw();chart()})});
+$$('#langs button').forEach(b=>b.addEventListener('click',()=>{store.set('bukalab-lang',b.dataset.l);setLang(b.dataset.l)}));
+window.addEventListener('storage',e=>{if(e.key==='bukalab-lang'&&e.newValue)setLang(e.newValue)});
+if(siteEmbed)try{window.top.addEventListener('bukalab-lang',e=>setLang(e.detail))}catch(e){}
+texts();$('#load').textContent=T('load',{k:''});
+d3.select('#ov').on('pointermove',hover).on('pointerleave',()=>tip.style.opacity=0).on('click',click);
+(async()=>{try{
+  const pngs=Promise.all([getPNG('src.png'),getPNG('chg.png')]);
+  D=await getJSON('data.json',n=>{$('#load').textContent=T('load',{k:fr(n/1048576,1)+' Mo'})});
+  G=grid(D.grid);DG=driveGrid();IDX8=Uint8Array.from(atob(D.local.idx64),c=>c.charCodeAt(0));
+  BE=D.countries.features.find(f=>f.properties.id==='BE');LAND={type:'FeatureCollection',features:D.countries.features};WA=D.regions.features.find(f=>f.properties.id==='wa');
+  IDX=D.search.map(s=>({n:s[0],x:s[1],y:s[2],k:s[0].map(norm)}));
+  texts();$('#load').remove();ro.observe($('#map'));ro.observe($('#chart'));
+  const saved=(()=>{try{return JSON.parse(store.get('vl-home'))}catch(e){return null}})();
+  if(saved&&d3.geoContains(BE,[saved.x,saved.y])){if(saved.name)$('#q').value=saved.name;setHome(saved.x,saved.y,saved.name)}
+  draw();
+  [SRC,CHG]=await pngs;if(mode==='src'||mode==='chg')draw()}
+catch(e){const l=$('#load');if(l)l.textContent=T('loadErr')+' ('+e.message+')';console.error(e)}})();
+}
+</script>
+<!-- Compteur de visites (compteurdevisite.com) : seulement si la page est ouverte seule, pas dans le site -->
+<script>
+if (window.top === window.self) {
+  // intro animée BukaLab (une fois par session), comme sur l’accueil
+  window.BKL_INTRO_ANYWHERE = true;
+  const it = document.createElement("script");
+  it.src = "../../js/intro.js";
+  document.body.appendChild(it);
+  const d = document.createElement("div");
+  d.id = "sfcsj42l96r3besh243rqfcdl6w4nruz1la";
+  d.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";
+  document.body.appendChild(d);
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://counter6.optistats.ovh/private/counter.js?c=sj42l96r3besh243rqfcdl6w4nruz1la&down=async";
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
