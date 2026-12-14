@@ -2496,6 +2496,7 @@ body.theme-cours .site-footer {
 .about-where { margin: -0.4rem 0 1.1rem; color: var(--stone); font-size: 1rem; }
 .about-where .flag { display: inline-block; width: 1.65em; height: 1.1em; margin: 0 .15em; vertical-align: -.22em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(21,33,43,.15); }
 .about-where-sep { margin: 0 .45em; }
+.about-where .flag-corse { width: 1.83em; object-fit: cover; }
 
 /* ------------------------------------------------------------------ */
 /* Vignettes outils / films (grille de figures) + visionneuse d'outil  */
