@@ -28,14 +28,14 @@ window.BUKALAB_CARTO = [
     "coord": "42.15°N · 9.10°E",
     "title": "Amphibiens et reptiles de Corse",
     "titleEn": "Amphibians and reptiles of Corsica",
-    "subtitle": "État des connaissances 2000-2025 · richesse spécifique, statuts et phénologie des 18 espèces",
-    "subtitleEn": "State of knowledge 2000–2025 · species richness, status and phenology of 18 species",
+    "subtitle": "État des connaissances 2000-2026 · richesse spécifique, statuts et phénologie des 18 espèces",
+    "subtitleEn": "State of knowledge 2000–2026 · species richness, status and phenology of 18 species",
     "image": "assets/cartes/corse_herpeto_2025.png",
     "pdf": "assets/cartes/corse_herpeto_2025.pdf",
     "thumb": "assets/cartes/corse_herpeto_2025_thumb.jpg",
     "width": 4961,
     "height": 3508,
-    "year": 2025,
+    "year": 2026,
     "tags": [
       "faune",
       "Corse"
