@@ -50,6 +50,17 @@ window.BUKALAB_CARTO = [
 /* Outils interactifs : titres et sous-titres dans js/i18n.js (clé + .title / .sub / .src). */
 window.BUKALAB_TOOLS = [
   {
+    id: "facture-energie",
+    key: "tools.energy",
+    url: "outils/facture-energie/",
+    thumb: "assets/outils/facture-energie_thumb.jpg",
+
+    domain: "societe",
+    coord: "46.60°N · 2.40°E",
+    tags: ["énergie", "pouvoir d’achat", "France"],
+    tagsEn: ["energy", "cost of living", "France"]
+  },
+  {
     id: "voie-lactee",
     key: "tools.sky",
     url: "outils/voie-lactee/",
