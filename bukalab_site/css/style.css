@@ -2647,7 +2647,9 @@ body.theme-jeux .site-footer a, body.theme-jeux .site-footer strong { color: var
 .jx-m img, .jx-m video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
 .jx-m video { opacity: 0; transition: opacity 0.5s; }
 .jx-m video.on { opacity: 1; }
-.jx-m::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 27, 36, 0.8), rgba(15, 27, 36, 0.46) 34%, transparent 62%), linear-gradient(270deg, rgba(15, 27, 36, 0.62), transparent 17%), linear-gradient(0deg, rgba(15, 27, 36, 0.94), rgba(15, 27, 36, 0.62) 17%, transparent 42%); }
+.gx-c video.carre { object-position: 50% 50%; }
+.jx-m video.carre { object-position: 98% 50%; }
+.jx-m::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 27, 36, 0.8), rgba(15, 27, 36, 0.56) 32%, transparent 56%), linear-gradient(270deg, rgba(15, 27, 36, 0.5), transparent 14%), linear-gradient(0deg, rgba(15, 27, 36, 0.94), rgba(15, 27, 36, 0.6) 16%, transparent 37%); }
 /* le maquis émerge sous la vallée : les deux films se fondent l'un dans l'autre */
 .jx-sol .jx-m { top: -9svh; -webkit-mask-image: linear-gradient(transparent, #000 22svh); mask-image: linear-gradient(transparent, #000 22svh); }
 .jx-i { position: relative; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; min-height: max(40rem, calc(100svh - var(--hh))); max-width: max(78rem, 88vw); margin: 0 auto; padding: clamp(1.8rem, 4.5vh, 3rem) 1.25rem 1.8rem; }
@@ -2659,6 +2661,8 @@ body.theme-jeux .site-footer a, body.theme-jeux .site-footer strong { color: var
 .jx-c h2 { margin: 0.7rem 0 1.3rem; font-size: clamp(4.4rem, 11.5vw, 10.4rem); line-height: 0; }
 .jx-c h2 img { max-width: 100%; }
 .jx-sol .jx-c h2 { margin-bottom: 0.9rem; }
+.jx-p, .jx-a { text-shadow: 0 1px 10px rgba(15, 27, 36, 0.85); }
+.jx-go { text-shadow: none; }
 .jx-p { margin: 0; max-width: 32rem; font-size: 1.14rem; line-height: 1.55; }
 .jx-a { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.3rem; margin: 1.5rem 0 0; }
 .jx-go { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 3.4rem; padding: 0 1.7rem 0 1.45rem; border-radius: 999px; background: var(--terracotta); color: #fff; font-size: 1.14rem; font-weight: 650; text-decoration: none; transition: background 0.2s, color 0.2s; }
@@ -2695,6 +2699,7 @@ body.theme-jeux .site-footer a, body.theme-jeux .site-footer strong { color: var
   /* le film occupe le haut, le texte prend la suite sur la nuit */
   .jx-m, .jx-sol .jx-m { top: 0; bottom: auto; height: clamp(24rem, 66svh, 40rem); }
   .jx-m img, .jx-m video { object-position: 82% 50%; }
+  .jx-m video.carre { object-position: 98% 50%; }
   .jx-m::after { background: linear-gradient(0deg, var(--night), rgba(15, 27, 36, 0.72) 20%, transparent 50%), linear-gradient(180deg, rgba(15, 27, 36, 0.8), rgba(15, 27, 36, 0.45) 26%, transparent 46%); }
   .jx-sol .jx-m::after { background: linear-gradient(0deg, var(--night), rgba(15, 27, 36, 0.72) 20%, transparent 50%); }
   .jx-i, .jx-sol .jx-i { min-height: 0; padding-top: 1.3rem; }

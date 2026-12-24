@@ -22,7 +22,7 @@
     ...(window.BUKALAB_CARTO || []).map((c) => ({ type: "map", domain: c.domain, coord: c.coord, thumb: c.thumb, title: f(c, "title"), open: () => window.BukaLabCarto?.open(c.id) })),
     ...(window.BUKALAB_VIDEOS || []).map((v) => ({ type: "film", domain: v.domain, coord: v.coord, thumb: v.poster, title: f(v, "title"), open: () => window.BukaLabFilms?.open(v.id) })),
     ...(window.BUKALAB_TOOLS || []).map((t) => ({ type: "tool", domain: t.domain, coord: t.coord, thumb: t.thumb, title: tr(t.key + ".title"), open: () => { window.BukaLab?.showPanel("outils"); window.BukaLabTools?.open(t.id); } })),
-    ...(window.BUKALAB_GAMES || []).map((g) => ({ type: "game", domain: g.domain, coord: g.coord, thumb: `assets/jeux/${g.id}_s.webp`, film: `assets/jeux/${g.id}_s.mp4`, title: tr(`games.${g.id}.index`), open: () => { location.href = g.url; } })),
+    ...(window.BUKALAB_GAMES || []).map((g) => ({ type: "game", domain: g.domain, coord: g.coord, thumb: `assets/jeux/${g.id}_s.webp?v=20261224`, film: `assets/jeux/${g.id}_s.mp4?v=20261224`, title: tr(`games.${g.id}.index`), open: () => { location.href = g.url; } })),
     { type: "course", domain: "stats", coord: "μ = 0 · σ = 1", title: tr("idx.cours"), open: () => window.BukaLab?.showPanel("cours") },
   ];
 
