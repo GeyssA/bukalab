@@ -155,7 +155,16 @@
   }
 
   resize();
-  window.addEventListener("resize", () => { resize(); draw(); });
-  if (reduce) { for (let i = 0; i < 40; i++) walkers.forEach((p) => walk(p, 0.03)); draw(); } else requestAnimationFrame(loop);
+  window.addEventListener("resize", () => { resize(); if (w) draw(); });
+  // animations réduites : une image fixe, dessinée la première fois que l'accueil est affiché
+  let fige = false;
+  function image() {
+    if (!w) resize();
+    if (!w || fige) return;
+    fige = true;
+    for (let i = 0; i < 40; i++) walkers.forEach((p) => walk(p, 0.03));
+    draw();
+  }
+  if (reduce) { image(); window.addEventListener("bukalab-panel", image); } else requestAnimationFrame(loop);
 })();
 console.log("%c· BukaLab ·%c\nLire le code source : signe de curiosité.\nIl existe un carnet. Les courbes de niveau savent où.", "color:#c4622d;font-weight:bold", "color:#5b6670");

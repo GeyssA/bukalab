@@ -1,4 +1,4 @@
-/* Accueil : tout le labo, rangé par domaine (cartes, films, outils, cours). */
+/* Accueil : tout le labo, rangé par domaine (cartes, films, outils, jeux, cours). */
 (() => {
   const lanesEl = document.getElementById("li-lanes");
   if (!lanesEl) return;
@@ -22,6 +22,7 @@
     ...(window.BUKALAB_CARTO || []).map((c) => ({ type: "map", domain: c.domain, coord: c.coord, thumb: c.thumb, title: f(c, "title"), open: () => window.BukaLabCarto?.open(c.id) })),
     ...(window.BUKALAB_VIDEOS || []).map((v) => ({ type: "film", domain: v.domain, coord: v.coord, thumb: v.poster, title: f(v, "title"), open: () => window.BukaLabFilms?.open(v.id) })),
     ...(window.BUKALAB_TOOLS || []).map((t) => ({ type: "tool", domain: t.domain, coord: t.coord, thumb: t.thumb, title: tr(t.key + ".title"), open: () => { window.BukaLab?.showPanel("outils"); window.BukaLabTools?.open(t.id); } })),
+    ...(window.BUKALAB_GAMES || []).map((g) => ({ type: "game", domain: g.domain, coord: g.coord, thumb: `assets/jeux/${g.id}_s.webp`, film: `assets/jeux/${g.id}_s.mp4`, title: tr(`games.${g.id}.index`), open: () => { location.href = g.url; } })),
     { type: "course", domain: "stats", coord: "μ = 0 · σ = 1", title: tr("idx.cours"), open: () => window.BukaLab?.showPanel("cours") },
   ];
 
@@ -42,6 +43,13 @@
         b.innerHTML = `<span class="li-fig">${it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy" decoding="async">` : bell}<span class="li-scan"></span></span>
           <span class="li-type">${tr("type." + it.type)}</span><span class="li-title">${it.title}</span><span class="li-coord">${it.coord || ""}</span>`;
         b.addEventListener("click", it.open);
+        if (it.film && !reduce) {
+          const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "none" });
+          v.addEventListener("playing", () => v.classList.add("on"));
+          b.querySelector(".li-fig").insertBefore(v, b.querySelector(".li-scan"));
+          b.addEventListener("pointerenter", (e) => { if (e.pointerType === "touch") return; if (!v.src) v.src = it.film; v.play().catch(() => {}); });
+          b.addEventListener("pointerleave", () => { v.pause(); v.classList.remove("on"); });
+        }
         if (!reduce) {
           b.addEventListener("pointermove", (e) => {
             const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;

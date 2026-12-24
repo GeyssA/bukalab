@@ -1,0 +1,29 @@
+// Paysage sonore : voix du maquis synthétisées d'après leur rythme et leur hauteur, placées autour de la tortue. Seules restent des voix simples à restituer.
+// Repères publiés : petit-duc 1150–1450 Hz, 0,2–0,4 s toutes les 2 à 3 s (Animal Diversity Web) ; coucou 400–900 Hz ; milan royal 2,5 → 3 → 2 kHz puis modulations de 2 à 3 kHz (wildechoes.org). Mois d'après la phénologie corse.
+const TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a);
+/** v(s, t, o) : s = sifflet, t = départ, o = sortie. jour : 1 plein jour, 0 crépuscule et nuit. */
+const VOIX = {
+  huppe: { nom: 'Huppe fasciée', mois: ['mars', 'mai', 'juin'], jour: 1, v: (s, t, o) => { for (let k = 0, n = 2 + Math.floor(R(0, 2)); k < n; k++) for (let i = 0; i < 3; i++) s(t + k * 2.3 + i * .23, 505, 470, .15, .16, o); return 5; } },
+  coucou: { nom: 'Coucou gris', mois: ['mai'], jour: 1, v: (s, t, o) => { const n = 5 + Math.floor(R(0, 4)); for (let k = 0; k < n; k++) { s(t + k * 1.3, 672, 655, .17, .12, o); s(t + k * 1.3 + .33, 545, 530, .3, .12, o); } return n * 1.3; } },
+  mesange: { nom: 'Mésange charbonnière', mois: ['mars', 'mai', 'novembre'], jour: 1, v: (s, t, o) => { const n = 4 + Math.floor(R(0, 4)), f = R(3500, 4000); for (let k = 0; k < n; k++) { s(t + k * .34, f * 1.32, f * 1.34, .08, .035, o); s(t + k * .34 + .13, f, f * .98, .13, .035, o); } return n * .34; } },
+  guepier: { nom: 'Guêpier d’Europe', mois: ['mai', 'juin', 'juillet', 'aout'], jour: 1, v: (s, t, o) => { let q = 0; for (let k = 0; k < R(4, 9); k++) { const f = R(1900, 2250); s(t + q, f, f * 1.12, .2, .05, o, 36); q += R(.3, .95); } return q + 1; } },
+  milan: { nom: 'Milan royal', mois: ['mars', 'mai', 'juin', 'juillet', 'septembre', 'novembre'], jour: 1, v: (s, t, o) => { s(t, 2500, 3000, .28, .026, o); s(t + .26, 3000, 2020, .8, .03, o); let q = 1.25; for (let k = 0, n = 2 + Math.floor(R(0, 3)); k < n; k++) { s(t + q, 2150, 2800 - k * 60, .17, .022, o); s(t + q + .16, 2800 - k * 60, 2080, .3, .024, o); q += .5; } return q + 1; } },
+  petitduc: { nom: 'Petit-duc scops', mois: ['mai', 'juin', 'juillet', 'aout'], jour: 0, v: (s, t, o) => { const n = 5 + Math.floor(R(0, 4)), f = R(1290, 1400); for (let k = 0; k < n; k++) s(t + k * 2.7, f, f * .93, .24, .075, o); return n * 2.7; } },
+};
+export class Nature {
+  constructor(snd) { this.s = snd; this.w = 4; this.b = 6; this.vu = {}; this.last = ''; }
+  /** Sortie placée dans l'espace : angle relatif au regard, éloignement 0–1. */
+  bus(a, far) { const x = this.s.x, g = x.createGain(), f = x.createBiquadFilter(), p = x.createStereoPanner(), r = x.createGain(); f.type = 'lowpass'; f.frequency.value = 9000 - far * 5600; g.gain.value = 1 - far * .6; p.pan.value = Math.sin(a) * .85; r.gain.value = .35 + far * .5; g.connect(f); f.connect(p); p.connect(this.s.out); p.connect(r); r.connect(this.s.rev); return g; }
+  tone(t, f0, f1, d, v, o, am = 0, type = 'sine') { const x = this.s.x, q = x.createOscillator(), g = x.createGain(); q.type = type; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.03, d * .25)); g.gain.setValueAtTime(v, t + d * .65); g.gain.linearRampToValueAtTime(0, t + d); q.connect(g); if (am) { const m = x.createOscillator(), k = x.createGain(), h = x.createGain(); m.frequency.value = am; k.gain.value = .5; h.gain.value = .5; m.connect(k); k.connect(h.gain); g.connect(h); h.connect(o); m.start(t); m.stop(t + d + .02); } else g.connect(o); q.start(t); q.stop(t + d + .02); }
+  burst(t, f, Q, d, v, o) { const x = this.s.x, s = x.createBufferSource(), b = x.createBiquadFilter(), g = x.createGain(); s.buffer = this.s.nb; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = Q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + d); s.connect(b); b.connect(g); g.connect(o); s.start(t, Math.random() * 2, d + .03); }
+  bee() { const x = this.s.x, t = x.currentTime, d = R(2, 3.6), q = x.createOscillator(), l = x.createBiquadFilter(), g = x.createGain(), p = x.createStereoPanner(), k = Math.random() < .5 ? 1 : -1, f = R(190, 245); q.type = 'sawtooth'; q.frequency.setValueAtTime(f * 1.06, t); q.frequency.linearRampToValueAtTime(f * .93, t + d); l.type = 'lowpass'; l.frequency.value = 1300; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + d * .5); g.gain.linearRampToValueAtTime(0, t + d); p.pan.setValueAtTime(-.9 * k, t); p.pan.linearRampToValueAtTime(.9 * k, t + d); q.connect(l); l.connect(g); g.connect(p); p.connect(this.s.out); q.start(t); q.stop(t + d + .05); }
+  /** e : mois, soleil (hauteur 0–1), pluie, fumée, eau (0–1), danger, chaud. Renvoie le nom de l'espèce qui vient de se faire entendre, ou null. */
+  update(dt, e) {
+    if (!this.s.x || !this.s.on) return null; this.w -= dt; this.b -= dt;
+    if (this.b < 0) { this.b = R(9, 24); if (e.sun > .25 && !e.rain && e.air > 15 && e.smoke < .2 && e.id !== 'novembre') this.bee(); }
+    if (this.w > 0) return null; if (e.smoke > .35 || e.danger) { this.w = 5; return null; } // les oiseaux se taisent devant un danger ou la fumée
+    const nuit = e.sun < .16, L = Object.keys(VOIX).filter(k => { const v = VOIX[k]; return v.mois.includes(e.id) && k !== this.last && (v.jour === 1 ? !nuit : v.jour === 0 ? nuit : true) && (!v.eau || e.eau > .15) && !(e.rain > .3); });
+    if (!L.length) { this.w = 6; return null; } const k = L[Math.floor(Math.random() * L.length)], far = VOIX[k].eau ? 1 - e.eau : R(.15, .95), o = this.bus(R(0, TAU), far), d = VOIX[k].v((...a) => this.tone(...a), this.s.x.currentTime + .1, o, (...a) => this.burst(...a)); this.last = k; this.w = d + R(2.5, 9) * (e.id === 'mai' || e.id === 'mars' ? .7 : 1.3); setTimeout(() => o.disconnect(), (d + 5) * 1000);
+    return (this.vu[k] = (this.vu[k] || 0) + 1) < 3 ? VOIX[k].nom : null;
+  }
+}

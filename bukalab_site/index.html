@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BukaLab — sciences des données environnementales</title>
-  <meta name="description" content="Laboratoire personnel d’Arnaud Geyssels : cartes, outils web et vidéos sur le climat, la biodiversité et le territoire, à partir de données réelles." />
+  <meta name="description" content="Laboratoire personnel d’Arnaud Geyssels : cartes, outils web, jeux et vidéos sur le climat, la biodiversité et le territoire, à partir de données réelles." />
   <link rel="canonical" href="https://bukalab.org/" />
   <meta name="theme-color" content="#0f1b24" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BukaLab" />
   <meta property="og:url" content="https://bukalab.org/" />
   <meta property="og:title" content="BukaLab — sciences des données environnementales" />
-  <meta property="og:description" content="Laboratoire personnel d’Arnaud Geyssels : cartes, outils web et vidéos sur le climat, la biodiversité et le territoire, à partir de données réelles." />
+  <meta property="og:description" content="Laboratoire personnel d’Arnaud Geyssels : cartes, outils web, jeux et vidéos sur le climat, la biodiversité et le territoire, à partir de données réelles." />
   <meta property="og:image" content="https://bukalab.org/assets/partage.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Courbes de niveau abstraites, BukaLab" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/bukalab_mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/style.css?v=20261222d" />
+  <link rel="stylesheet" href="css/style.css?v=20261224a" />
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true" hidden>
@@ -33,6 +33,7 @@
         <button type="button" class="nav-btn" data-nav="cartographie" data-i18n="nav.maps">Cartographie</button>
         <button type="button" class="nav-btn" data-nav="videos" data-i18n="nav.videos">Vidéos</button>
         <button type="button" class="nav-btn" data-nav="outils" data-i18n="nav.tools">Outils</button>
+        <button type="button" class="nav-btn" data-nav="jeux" data-i18n="nav.games">Jeux</button>
         <button type="button" class="nav-btn" data-nav="cours" data-i18n="nav.courses">Cours</button>
         <button type="button" class="nav-btn" data-nav="apropos" data-i18n="nav.about">À propos</button>
       </nav>
@@ -71,11 +72,12 @@
             <p class="hx-kicker hx-in" style="--d:0"><span class="hx-pulse" aria-hidden="true"></span><span data-i18n="home.kicker">Laboratoire personnel · données, cartes, idées</span></p>
             <h1 class="hx-title">
               <span class="hx-line hx-in" style="--d:1" data-i18n="home.title">Un labo ouvert.</span>
-              <span class="hx-line hx-accent hx-in" style="--d:2" data-i18n="home.domains">Des essais, des cartes, des outils.</span>
+              <span class="hx-line hx-accent hx-in" style="--d:2" data-i18n="home.domains">Des cartes, des outils, des jeux.</span>
             </h1>
-            <p class="hx-lead hx-in" style="--d:3" data-i18n="home.lead">Projets en cours ou aboutis : cartes figées ou animées, applis, outils web… et peut-être un peu d’art, de musique ou d’une autre lubie. Après tout, pourquoi pas ? L’IA aide, l’humain décide. Toujours sur des données réelles.</p>
+            <p class="hx-lead hx-in" style="--d:3" data-i18n="home.lead">Projets en cours ou aboutis : cartes figées ou animées, applis, outils web, jeux… et peut-être un peu d’art, de musique ou d’une autre lubie. Après tout, pourquoi pas ? L’IA aide, l’humain décide. Toujours sur des données réelles.</p>
             <div class="hx-actions hx-in" style="--d:4">
               <button type="button" class="btn-primary" data-goto="cartographie" data-i18n="home.cta">Voir les cartes</button>
+              <button type="button" class="hx-ghost" data-goto="jeux" data-i18n="home.cta3">Découvrir les jeux</button>
               <button type="button" class="hx-ghost" data-goto="apropos" data-i18n="home.cta2">À propos</button>
             </div>
           </div>
@@ -86,11 +88,41 @@
           </figure>
         </div>
 
+        <section class="gx hx-in" style="--d:5" aria-labelledby="gx-title">
+          <header class="gx-h">
+            <h2 id="gx-title" data-i18n="games.title">Apprendre en jouant</h2>
+            <p data-i18n="home.games.lead">Une année de faune corse, vue du ciel puis du ras du sol. Deux jeux en 3D, dans le navigateur.</p>
+          </header>
+          <div class="gx-duo">
+            <a class="gx-c gx-filanciu" href="jeux/filanciu/" data-gx="filanciu">
+              <img src="assets/jeux/filanciu_s.webp" srcset="assets/jeux/filanciu_s.webp 800w, assets/jeux/filanciu.webp 1600w" sizes="(max-width: 700px) 100vw, 44rem" alt="" width="1600" height="900" decoding="async" />
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <span class="gx-b">
+                <small data-i18n="games.filanciu.ou">En plein ciel</small>
+                <strong><img src="assets/jeux/filanciu_titre.webp" alt="Filanciu" width="905" height="198" decoding="async" /></strong>
+                <span class="gx-d" data-i18n="games.filanciu.court">Une année de milan royal, portée par l’air chaud au-dessus de la vallée du Reginu.</span>
+                <span class="gx-go" data-jeu-go="filanciu">Jouer</span>
+              </span>
+            </a>
+            <a class="gx-c gx-cuppulata" href="jeux/cuppulata/" data-gx="cuppulata">
+              <img src="assets/jeux/cuppulata_s.webp" srcset="assets/jeux/cuppulata_s.webp 800w, assets/jeux/cuppulata.webp 1600w" sizes="(max-width: 700px) 100vw, 44rem" alt="" width="1600" height="900" decoding="async" />
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              <span class="gx-b">
+                <small data-i18n="games.cuppulata.ou">Au ras du sol</small>
+                <strong><img src="assets/jeux/cuppulata_titre.webp" alt="Cuppulata" width="1034" height="242" decoding="async" /></strong>
+                <span class="gx-d" data-i18n="games.cuppulata.court">Une année de tortue d’Hermann dans le maquis, du premier soleil aux premiers froids.</span>
+                <span class="gx-go" data-jeu-go="cuppulata">Jouer</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
         <ol class="hx-pillars">
           <li class="hx-in" style="--d:5"><button type="button" data-goto="cartographie"><span class="hx-num">01</span><strong data-i18n="home.p1.t">Cartographie</strong><span data-i18n="home.p1.d">Faune, climat, territoire : des cartes en pleine résolution.</span></button></li>
           <li class="hx-in" style="--d:6"><button type="button" data-goto="outils"><span class="hx-num">02</span><strong data-i18n="home.p2.t">Applis &amp; outils</strong><span data-i18n="home.p2.d">Des outils web interactifs pour explorer les données.</span></button></li>
-          <li class="hx-in" style="--d:7"><button type="button" data-goto="videos"><span class="hx-num">03</span><strong data-i18n="home.p3.t">Vidéos</strong><span data-i18n="home.p3.d">Des cartographies animées pour raconter l’évolution d’un territoire.</span></button></li>
-          <li class="hx-in" style="--d:8"><button type="button" data-goto="cours"><span class="hx-num">04</span><strong data-i18n="home.p4.t">Cours</strong><span data-i18n="home.p4.d">De la biostatistique enseignée à l’université, avec des labos interactifs.</span></button></li>
+          <li class="hx-in" style="--d:7"><button type="button" data-goto="jeux"><span class="hx-num">03</span><strong data-i18n="home.p5.t">Jeux</strong><span data-i18n="home.p5.d">La biologie d’une espèce, comprise en la jouant.</span></button></li>
+          <li class="hx-in" style="--d:8"><button type="button" data-goto="videos"><span class="hx-num">04</span><strong data-i18n="home.p3.t">Vidéos</strong><span data-i18n="home.p3.d">Des cartographies animées pour raconter l’évolution d’un territoire.</span></button></li>
+          <li class="hx-in" style="--d:9"><button type="button" data-goto="cours"><span class="hx-num">05</span><strong data-i18n="home.p4.t">Cours</strong><span data-i18n="home.p4.d">De la biostatistique enseignée à l’université, avec des labos interactifs.</span></button></li>
         </ol>
 
       </div>
@@ -157,6 +189,63 @@
         </header>
 
         <div class="carto-grid" id="tool-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel panel-jeux" data-panel="jeux" id="jeux">
+      <div class="jx">
+        <div class="jx-deux">
+        <div class="jx-alti"><div>
+          <button type="button" data-i18n="games.filanciu.ou">En plein ciel</button>
+          <div class="jx-regle" aria-hidden="true"><output>300 m</output></div>
+          <button type="button" data-i18n="games.cuppulata.ou">Au ras du sol</button>
+        </div></div>
+        <article class="jx-s jx-ciel" data-jeu="filanciu">
+          <div class="jx-m" aria-hidden="true">
+            <img src="assets/jeux/filanciu_s.webp" srcset="assets/jeux/filanciu_s.webp 800w, assets/jeux/filanciu.webp 1600w" sizes="100vw" alt="" loading="lazy" decoding="async" width="1600" height="900" />
+            <video muted loop playsinline preload="none" tabindex="-1"></video>
+          </div>
+          <div class="jx-i">
+            <header class="jx-t">
+              <h1 data-i18n="games.title">Apprendre en jouant</h1>
+              <p data-i18n="games.lead">Une même île, deux hauteurs : une vallée sous les ailes d’un milan royal, un maquis à hauteur de tortue d’Hermann. Deux jeux en 3D, gratuits, dans le navigateur.</p>
+            </header>
+            <div class="jx-c">
+              <p class="jx-ou" data-i18n="games.filanciu.ou">En plein ciel</p>
+              <h2><img src="assets/jeux/filanciu_titre.webp" alt="Filanciu" width="905" height="198" decoding="async" /></h2>
+              <p class="jx-p" data-i18n="games.filanciu.long">Une année de milan royal, de Speloncato à la baie de Lozari. L’air chaud porte, les proies se cachent, trois poussins attendent au nid.</p>
+              <p class="jx-a"><a class="jx-go" href="jeux/filanciu/" data-jeu-go="filanciu">Jouer</a><span data-i18n="games.filanciu.note">Six mois à vivre, de février à novembre</span></p>
+            </div>
+            <div class="jx-f">
+              <button type="button" class="jx-pause" aria-pressed="false">Pause</button>
+              <ol class="jx-ch"></ol>
+            </div>
+          </div>
+        </article>
+        <article class="jx-s jx-sol" data-jeu="cuppulata">
+          <div class="jx-m" aria-hidden="true">
+            <img src="assets/jeux/cuppulata_s.webp" srcset="assets/jeux/cuppulata_s.webp 800w, assets/jeux/cuppulata.webp 1600w" sizes="100vw" alt="" loading="lazy" decoding="async" width="1600" height="900" />
+            <video muted loop playsinline preload="none" tabindex="-1"></video>
+          </div>
+          <div class="jx-i">
+            <div class="jx-c">
+              <p class="jx-ou" data-i18n="games.cuppulata.ou">Au ras du sol</p>
+              <h2><img src="assets/jeux/cuppulata_titre.webp" alt="Cuppulata" width="1034" height="242" decoding="async" /></h2>
+              <p class="jx-p" data-i18n="games.cuppulata.long">Une année de tortue d’Hermann dans le maquis. Trouver le soleil, manger, pondre, passer l’été et le feu, puis s’enterrer aux premiers froids.</p>
+              <p class="jx-a"><a class="jx-go" href="jeux/cuppulata/" data-jeu-go="cuppulata">Jouer</a><span data-i18n="games.cuppulata.note">Sept mois à vivre, de mars à novembre</span></p>
+            </div>
+            <div class="jx-f">
+              <button type="button" class="jx-pause" aria-pressed="false">Pause</button>
+              <ol class="jx-ch"></ol>
+            </div>
+          </div>
+        </article>
+        </div>
+        <div class="jx-n">
+          <div><h3 data-i18n="games.n1.t">Des sources, pas des on-dit</h3><p data-i18n="games.n1.d">Chaque jeu ouvre une fiche d’espèce : biologie, répartition, références scientifiques. La vallée de Filanciu vient des données ouvertes de l’IGN.</p></div>
+          <div><h3 data-i18n="games.n2.t">Sur quelle machine ?</h3><p data-i18n="games.n2.d">Un ordinateur avec une carte graphique récente donne les plus belles images. L’image s’ajuste d’elle-même sur les autres.</p></div>
+          <div><h3 data-i18n="games.n3.t">Et si ça coince ?</h3><p data-i18n="games.n3.d">Le mode triche accélère le pas ou passe un mois trop difficile. Personne n’en saura rien.</p></div>
+        </div>
       </div>
     </section>
 
@@ -253,7 +342,7 @@
           <p class="cours-kicker" data-i18n="about.kicker">À propos</p>
           <h1><span data-i18n="about.name">Arnaud Geyssels</span> <svg class="flag-be" viewBox="0 0 3 2" role="img" aria-label="Belgique"><title>Belgique</title><rect width="1" height="2" fill="#1a1a1a"/><rect x="1" width="1" height="2" fill="#FDDA24"/><rect x="2" width="1" height="2" fill="#EF3340"/></svg></h1>
           <p class="about-role" data-i18n="about.role">Biologiste de la conservation · biostatisticien</p>
-          <p class="about-where"><span data-i18n="about.now">Travaille actuellement en</span> <img class="flag flag-corse" src="assets/flags/corse.svg?v=20261222d" alt="Corse" title="Corse" width="30" height="18" /> <svg class="flag" viewBox="0 0 3 2" role="img" aria-label="France"><title>France</title><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg> <span class="about-where-sep" aria-hidden="true">·</span> <span data-i18n="about.past">A travaillé en</span> <svg class="flag" viewBox="0 0 3 2" role="img" aria-label="España"><title>España</title><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg></p>
+          <p class="about-where"><span data-i18n="about.now">Travaille actuellement en</span> <img class="flag flag-corse" src="assets/flags/corse.svg?v=20261224a" alt="Corse" title="Corse" width="30" height="18" /> <svg class="flag" viewBox="0 0 3 2" role="img" aria-label="France"><title>France</title><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg> <span class="about-where-sep" aria-hidden="true">·</span> <span data-i18n="about.past">A travaillé en</span> <svg class="flag" viewBox="0 0 3 2" role="img" aria-label="España"><title>España</title><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg></p>
           <p class="about-copy" data-i18n="about.body">Biologiste de la conservation spécialisé en herpétologie, je suis chargé de projet biodiversité au Conservatoire d’espaces naturels de Corse. Je réalise des suivis de terrain protocolés, au service de la connaissance des espèces du territoire ou de projets de recherche connexes (génétique, écomorphologie, acoustique). Je conduis les analyses statistiques de différents projets, participe à la formation de naturalistes, et conçois et gère la base de données de la structure.</p>
           <p class="about-copy" data-i18n="about.body2">Mon poste implique l’utilisation de logiciels SIG, mais c’est surtout en dehors de ce cadre que se développe mon intérêt pour la création de visualisations cartographiques en tous genres, pour la récupération et la valorisation de larges jeux de données open source ou issus de la télédétection, ainsi que pour le développement d’outils dédiés à la conservation (applications du CEN Corse), de sites d’apprentissage ou d’applications plus généralistes.</p>
           <p class="about-copy" data-i18n="about.body3">J’ai étudié à l’UCLouvain, où j’ai également été assistant en statistiques auprès d’étudiants en médecine vétérinaire. Avant la Corse, j’ai réalisé mon mémoire au CNRS de Chizé sur l’hydro-thermorégulation chez les vipères, puis j’ai passé quelques mois à Doñana (EBD) pour travailler sur l’écophysiologie des amphibiens.</p>
@@ -422,16 +511,17 @@
     </div>
   </div>
 
-  <script src="js/i18n.js"></script>
-  <script src="js/catalog.js?v=20261222d"></script>
-  <script src="js/main.js?v=20261222d"></script>
-  <script src="js/carto.js?v=20261222d"></script>
-  <script src="js/videos.js?v=20261222d"></script>
-  <script src="js/tools.js?v=20261222d"></script>
-  <script src="js/cours.js?v=20261222d"></script>
-  <script src="js/about.js?v=20261222d"></script>
-  <script src="js/hero.js?v=20261222d"></script>
-  <script src="js/index.js?v=20261222d"></script>
-  <script src="js/intro.js?v=20261222d"></script>
+  <script src="js/i18n.js?v=20261224a"></script>
+  <script src="js/catalog.js?v=20261224a"></script>
+  <script src="js/main.js?v=20261224a"></script>
+  <script src="js/carto.js?v=20261224a"></script>
+  <script src="js/videos.js?v=20261224a"></script>
+  <script src="js/tools.js?v=20261224a"></script>
+  <script src="js/jeux.js?v=20261224a"></script>
+  <script src="js/cours.js?v=20261224a"></script>
+  <script src="js/about.js?v=20261224a"></script>
+  <script src="js/hero.js?v=20261224a"></script>
+  <script src="js/index.js?v=20261224a"></script>
+  <script src="js/intro.js?v=20261224a"></script>
 </body>
 </html>
