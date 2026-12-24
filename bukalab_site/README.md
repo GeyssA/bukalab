@@ -40,6 +40,26 @@ données incluses dans le HTML, FR/EN qui suit la langue du site). Après
 copy "..\..\..\CARTOGRAPHIES & ANALYSES\europe_soleil_bonheur\index.html" outils\soleil-bonheur\
 ```
 
+## Jeux
+
+L'onglet **Jeux** présente deux jeux en 3D, chacun dans son dossier et à sa propre adresse :
+
+- `jeux/filanciu/` : une année de milan royal (source : `DEV CODE\APPLICATIONS\Milan_Royal`)
+- `jeux/cuppulata/` : une année de tortue d'Hermann (source : `DEV CODE\APPLICATIONS\Tortue_Hermann`)
+
+Pour mettre un jeu à jour, recopier tout le contenu de son dossier source ici. Les fichiers
+`js/commun.js` et `commun.css` sont les mêmes dans les deux jeux (barre BukaLab, passage d'un jeu
+à l'autre, mode triche) : les modifier des deux côtés.
+
+- `js/jeux.js` : les deux encadrés de l'accueil et l'onglet (films, chapitres, altimètre, partie en cours).
+  Les textes FR/EN sont dans `js/i18n.js` (clés `games.*`).
+- `assets/jeux/` : films muets (`<jeu>.mp4` et `<jeu>_s.mp4` pour les petits écrans), première image
+  du film (`.webp`), logotype (`_titre.webp`), image de partage (`_partage.jpg`).
+- `jeux/index.html` : l'adresse courte https://bukalab.org/jeux/, qui renvoie vers l'onglet.
+
+Crédits : scan 3D « Tortoise » par sproutdemo (CC BY 4.0) pour la tortue ; données IGN, Licence Ouverte,
+pour la vallée du Reginu. Le détail et les sources scientifiques sont dans la fiche d'espèce de chaque jeu.
+
 ## Prévisualisation locale
 
 Les images sont dans `assets/cartes/` après le build. Prévisualisation (recommandé) :

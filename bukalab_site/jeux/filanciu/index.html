@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Filanciu, le jeu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Un jeu 3D : vivre une année dans les plumes d’un milan royal, au-dessus de la vraie vallée du Reginu, en Balagne.">
+<link rel="canonical" href="https://bukalab.org/jeux/filanciu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BukaLab">
+<meta property="og:url" content="https://bukalab.org/jeux/filanciu/">
+<meta property="og:title" content="Filanciu, le jeu">
+<meta property="og:description" content="Une année dans les plumes d’un milan royal, au-dessus de la vraie vallée du Reginu, en Corse. Un jeu 3D gratuit, dans le navigateur.">
+<meta property="og:image" content="https://bukalab.org/assets/jeux/filanciu_partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2310202c'/%3E%3Cpath%20d='M32%2014c-2%206-3%208-6%209C18%2025%2010%2022%204%2026c8%200%2014%205%2023%205l-3%208-6%2013%2014-8%2014%208-6-13-3-8c9%200%2015-5%2023-5-6-4-14-1-22-3-3-1-4-3-6-9z'%20fill='%23cf6a2a'/%3E%3Cpath%20d='M32%2014c-2%206-3%208-4%2010h8c-1-2-2-4-4-10z'%20fill='%23f4ecdf'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;700;800&family=Piazzolla:wght@500;800;900&display=swap">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fiche.css">
+<link rel="stylesheet" href="commun.css">
+</head>
+<body data-m="load">
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="reperes"></div>
+  <div id="but"><b></b><span></span><u><i></i></u></div>
+  <div id="bous" aria-hidden="true"><div id="b-r"></div><b id="b-c"></b></div>
+  <div id="alerte" role="alert"></div>
+  <div id="outils"><div id="date"><b></b><span></span><em id="ou"></em></div><button id="b-carte" aria-label="Carte de la vallée" title="Carte (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500l-6 2.500-6-2.500-6 2.500zM9 4v13.500M15 6.500V20"/></svg></button><button id="b-vue" aria-label="Tenir le cap et regarder autour" title="Tenir le cap et regarder (V)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="b-aide" aria-label="Commandes">?</button><button id="b-fiche" aria-label="Fiche du milan royal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4c-.8 2.400-1.300 3.200-2.500 3.600C6.500 8.500 3.800 7.400 1.500 9c3 0 5.200 1.900 8.600 1.900L9 14l-2.300 5 5.300-3 5.300 3L15 14l-1.100-3.100c3.400 0 5.600-1.900 8.600-1.900-2.300-1.600-5-.5-8-1.400C13.300 7.200 12.800 6.400 12 4z"/></svg></button><button id="b-son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button></div>
+  <div id="couvee"></div>
+  <div id="vol"><svg id="queue" viewBox="-62 -6 124 104" role="img" aria-label="Énergie"></svg><div id="nb"><p><b id="n-h">0</b><small>m au-dessus du sol</small></p><p class="d"><span id="n-v">0</span> km/h <em id="n-z"></em> <em id="n-t"></em></p></div></div>
+  <button id="mini" aria-label="Ouvrir la carte"><canvas id="m-c"></canvas><i>N</i><i>E</i><i>S</i><i>O</i></button>
+  <div id="lieu" role="status"><b></b><span></span></div>
+  <div id="mot" role="status"></div>
+  <div id="oeil" aria-hidden="true"></div>
+  <div id="doigts"><button id="d-oeil">Œil</button><button id="d-pique">Piquer</button><button id="d-bat">Battre</button><button id="d-cri">Cri</button><button id="d-mange">Manger</button></div><div id="manche"><i></i></div>
+</div>
+<section class="ec" id="load"><h1>Filanciu</h1><p id="l-t">La vallée du Reginu se déplie…</p><div id="l-b"><i></i></div></section>
+<section class="ec" id="title">
+  <h1>Filanciu</h1>
+  <p>Une année dans les plumes d’un milan royal, au-dessus de la vraie vallée du Reginu, jusqu’à la baie de Lozari. Portez-vous sur l’air chaud, chassez, nourrissez le nid, tenez jusqu’à l’hiver.</p>
+  <div class="rg"><button id="cont" hidden></button><button id="start">Prendre l’air</button><button class="q" id="t-fiche">Fiche de l’espèce</button></div>
+  <div class="cmd"></div>
+</section>
+<section class="ec" id="banc" aria-live="polite"><h2></h2><p id="q-p"></p><div id="q-r"></div><div class="rg"><button id="q-go"></button><button class="q" id="q-non"></button></div></section>
+<section class="ec" id="card"><small></small><h2></h2><h3></h3><p></p><blockquote></blockquote><div class="rg"><button id="go">Décoller</button></div></section>
+<section class="ec" id="over"><h2></h2><p></p><div class="rg"><button id="retry">Reprendre ce mois</button><button class="q" id="quit">Revenir au titre</button></div></section>
+<section class="ec" id="pause"><h2>Pause</h2><div class="cmd"></div><div class="rg"><button id="res">Reprendre</button><button class="q" id="p-ca">Voir la carte</button><button class="q" id="p-re">Recommencer le mois</button><button class="q" id="p-qu">Revenir au titre</button></div></section>
+<section class="ec" id="plan" aria-label="Carte de la vallée"><canvas id="p-c"></canvas><div id="p-p"><h2>La carte</h2><p id="p-t"></p><ul id="p-l"></ul><p id="p-n"></p><div class="rg"><button id="p-x">Reprendre</button><button class="q" id="p-ef">Recouvrir la carte</button></div></div><div id="p-o"><svg viewBox="0 0 96 96" role="img" aria-label="Le nord est en haut"><path d="M48 24L55 48L48 72L41 48z" fill="#0f1e29" stroke="#f6eee1" stroke-width="1.500"/><path d="M48 24L55 48H41z" fill="#f5c321"/><text x="48" y="18">N</text><text x="48" y="90">S</text><text x="80" y="54">E</text><text x="16" y="54">O</text></svg><button id="z-p" aria-label="Agrandir">+</button><button id="z-m" aria-label="Réduire">−</button></div><div id="p-e"></div></section>
+<section class="ec" id="end"><h2>L’année est bouclée</h2><p id="e-t"></p><div id="bilan"></div><div class="rg"><button id="again">Revivre une année</button><button class="q" id="e-qu">Revenir au titre</button></div></section>
+<section id="fiche" aria-label="Fiche du milan royal" hidden></section>
+<div id="voile"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
