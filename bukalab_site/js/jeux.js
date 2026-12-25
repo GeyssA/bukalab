@@ -1,6 +1,7 @@
 /* Jeux : les deux encadrés de l'accueil et l'onglet Jeux (du ciel de Filanciu au sol de Cuppulata).
    Les jeux eux-mêmes sont des pages autonomes : jeux/filanciu/ et jeux/cuppulata/.
-   Films : assets/jeux/<jeu>.mp4 (et _s pour les petits écrans), images fixes en .webp. */
+   Films dans assets/jeux/ : <jeu>_hd.mp4 (AV1, 2560 x 1440), <jeu>.mp4 (H.264, 1920 x 1080), _c (carré, téléphones),
+   _m (1280 x 720, encadrés d'accueil), _s (vignette de l'index) ; images fixes en .webp. Changer FILMS à chaque nouveau montage. */
 window.BUKALAB_GAMES = [
   { id: "filanciu", url: "jeux/filanciu/", domain: "bio", coord: "42.60°N · 8.98°E",
     mois: ["fevrier", "avril", "mai", "juin", "aout", "novembre"], temps: [0, 2.167, 4.3, 6.5, 8.5] },
@@ -13,8 +14,29 @@ window.BUKALAB_GAMES = [
   const tr = (k) => (window.BukaLabI18n ? window.BukaLabI18n.t(k) : k);
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const survol = window.matchMedia("(hover: hover)").matches;
-  const petit = () => window.innerWidth < 800;
-  const src = (id) => `assets/jeux/${id}${petit() ? "_s" : ""}.mp4`;
+  const FILMS = "20261224";
+
+  /* Le film suit la taille réelle du cadre, en pixels d'écran : jamais plus léger que ce que l'œil peut voir, jamais plus lourd. */
+  const AV1 = 'video/mp4; codecs="av01.0.12M.10"';
+  let hd = document.createElement("video").canPlayType(AV1) === "probably";
+  if (hd && navigator.mediaCapabilities?.decodingInfo) {
+    navigator.mediaCapabilities.decodingInfo({ type: "file", video: { contentType: AV1, width: 2560, height: 1440, bitrate: 9e6, framerate: 30 } })
+      .then((r) => { hd = r.supported && r.smooth; }).catch(() => {});
+  }
+  function variante(v) {
+    const b = v.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (navigator.connection?.saveData) return "_s";
+    if (b.width < b.height * 1.2 && b.width < 700) return "_c";
+    const large = Math.max(b.width, (b.height * 16) / 9) * dpr;
+    if (v.closest("[data-gx]")) return "_m";
+    return large > 2050 && hd && Math.min(window.innerWidth, window.innerHeight) >= 500 ? "_hd" : "";
+  }
+  function charge(v, id) {
+    const x = variante(v), url = (s) => `assets/jeux/${id}${s}.mp4?v=${FILMS}`;
+    v.classList.toggle("carre", x === "_c");
+    if (x === "_hd") v.addEventListener("error", () => { const t = v.currentTime; v.src = url(""); v.currentTime = t; v.play().catch(() => {}); }, { once: true });
+    v.src = url(x);
+  }
 
   // Partie en cours, lue dans la mémoire du navigateur (les jeux sont servis par le même site).
   function enCours(j) {
@@ -27,7 +49,7 @@ window.BUKALAB_GAMES = [
   const mot = (j) => { const m = enCours(j); return m ? tr("games.resume").replace("{m}", tr("month." + m)) : tr("games.play"); };
 
   function joue(v, id) {
-    if (!v.getAttribute("src")) v.src = src(id);
+    if (!v.getAttribute("src")) charge(v, id);
     const p = v.play();
     if (p) p.catch(() => {});
   }
@@ -58,7 +80,7 @@ window.BUKALAB_GAMES = [
       li.innerHTML = `<button type="button"><i></i><b></b><span></span></button>`;
       li.firstChild.addEventListener("click", () => {
         const va = () => { v.currentTime = t + 0.02; if (s.arret) v.classList.add("on"); };
-        if (v.readyState > 0) va(); else { v.addEventListener("loadedmetadata", va, { once: true }); if (!v.getAttribute("src")) v.src = src(j.id); v.load(); }
+        if (v.readyState > 0) va(); else { v.addEventListener("loadedmetadata", va, { once: true }); if (!v.getAttribute("src")) charge(v, j.id); v.load(); }
         if (!s.arret) joue(v, j.id);
         marque(s, i, 0);
       });

@@ -53,7 +53,7 @@ Pour mettre un jeu à jour, recopier tout le contenu de son dossier source ici. 
 
 - `js/jeux.js` : les deux encadrés de l'accueil et l'onglet (films, chapitres, altimètre, partie en cours).
   Les textes FR/EN sont dans `js/i18n.js` (clés `games.*`).
-- `assets/jeux/` : films muets (`<jeu>.mp4` et `<jeu>_s.mp4` pour les petits écrans), première image
+- `assets/jeux/` : films muets de chaque jeu : `_hd` (AV1, 2560 × 1440, grands écrans), sans suffixe (H.264, 1920 × 1080), `_c` (carré, téléphones), `_m` (1280 × 720, encadrés d'accueil), `_s` (vignette de l'index), première image
   du film (`.webp`), logotype (`_titre.webp`), image de partage (`_partage.jpg`).
 - `jeux/index.html` : l'adresse courte https://bukalab.org/jeux/, qui renvoie vers l'onglet.
 
