@@ -53,7 +53,7 @@ window.BUKALAB_TOOLS = [
     id: "facture-energie",
     key: "tools.energy",
     url: "outils/facture-energie/",
-    thumb: "assets/outils/facture-energie_thumb.jpg?v=20261227a",
+    thumb: "assets/outils/facture-energie_thumb.jpg?v=20261227b",
 
     domain: "societe",
     coord: "46.60°N · 2.40°E",
